@@ -6,6 +6,9 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 ## [Unreleased]
 
 ### Geändert
+- **Dependabot nur noch für Sicherheits-Updates.** `.github/dependabot.yml` setzt `open-pull-requests-limit: 0`. Dependabot öffnet keine wöchentlichen Versions-PRs mehr. Sicherheits-PRs kommen weiterhin. Dependabot öffnet sie gegen `main`.
+- Reader-Bundle: `vite` 8.4.0 und `vitest` 5.1.2.
+- GitHub Actions aktualisiert: `actions/setup-java` 6.3.0, `actions/setup-node` 7.1.0, `gradle/actions/setup-gradle` 6.4.1, `actions/upload-artifact` 7.0.2, `softprops/action-gh-release` 3.0.4.
 - **Datenschutzerklärung ergänzt (12 Sprachen, Stand 25. November 2026).**
   - Neu: Absatz „Vorlesen“. Die App gibt den vorgelesenen Text an die Sprachausgabe des Geräts. Je nach Stimme verarbeitet der Anbieter der Sprachausgabe den Text auf dem Gerät oder auf seinen Servern.
   - Neu: Absatz zu den Links zu Google Play und zum Nextcloud App Store. Die App öffnet diese Seiten nur nach einem Tippen und sendet dabei keine Daten.
