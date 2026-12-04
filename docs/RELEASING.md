@@ -6,8 +6,8 @@ Ein Tag `vX.Y.Z` (oder `vX.Y.Z-rc.N` für Vorabversionen) startet [release.yml](
 
 1. Tests und Lint
 2. signiertes **AAB** (für Google Play) und **APK** (zum direkten Installieren)
-3. GitHub-Release mit APK und SHA-256 (Vorabversion bei `-rc.N`), Text aus `CHANGELOG.md`
-4. Upload des AAB nach **Google Play** in den Track aus `PLAY_TRACK` (ohne Variable: `internal`, interner Test), mit R8-Mapping, nativen Debug-Symbolen und „Neuerungen“ aus dem Changelog
+3. GitHub-Release mit APK und SHA-256 (Vorabversion bei `-rc.N`), Text aus `CHANGELOG.md` (Englisch)
+4. Upload des AAB nach **Google Play** in den Track aus `PLAY_TRACK` (ohne Variable: `internal`, interner Test), mit R8-Mapping, nativen Debug-Symbolen und „Neuerungen“ in zwei Sprachen: `en-US` aus `CHANGELOG.md`, `de-DE` aus `CHANGELOG.de.md` (je höchstens 495 Zeichen, die ersten Listenpunkte des Abschnitts)
 
 `versionName` kommt aus dem Tag, `versionCode` wird daraus berechnet und steigt immer:
 `Major·1000000 + Minor·10000 + Patch·100 + RC` (finale Version: RC = 99).
@@ -47,7 +47,7 @@ Repository → Settings → Environments → **`play`** anlegen (optional: nur T
 | `ANDROID_KEY_PASSWORD` | Passwort des Schlüssels (oft gleich dem Keystore-Passwort) |
 | `PLAY_SERVICE_ACCOUNT_JSON` | kompletter Inhalt der JSON-Datei des Dienstkontos |
 
-Optionale Variablen: `PLAY_TRACK` (Standard `internal`), `PLAY_RELEASE_STATUS` (`completed` oder `draft`), `PLAY_RELEASE_NOTES_LANG` (Standard `de-DE`, muss eine Sprache des Store-Eintrags sein).
+Optionale Variablen: `PLAY_TRACK` (Standard `internal`), `PLAY_RELEASE_STATUS` (`completed` oder `draft`). Die Variable `PLAY_RELEASE_NOTES_LANG` hat keine Wirkung mehr.
 
 **Achtung:** Der Job läuft im Environment `play`. Variablen des Environments haben Vorrang vor Variablen des Repositorys. Stand November 2026:
 
@@ -71,7 +71,7 @@ Ohne `PLAY_SERVICE_ACCOUNT_JSON` baut der Workflow trotzdem und legt AAB/APK als
 ## Release erstellen
 
 1. Branch `release/X.Y.Z` von `dev` anlegen.
-2. In `CHANGELOG.md` den Abschnitt `## [Unreleased]` in `## X.Y.Z – JJJJ-MM-TT` umbenennen. Darüber einen leeren Abschnitt `## [Unreleased]` anlegen.
+2. In `CHANGELOG.md` (Englisch) **und** in `CHANGELOG.de.md` (Deutsch) den Abschnitt `## [Unreleased]` in `## X.Y.Z – JJJJ-MM-TT` umbenennen. Darüber in beiden Dateien einen leeren Abschnitt `## [Unreleased]` anlegen. Die Überschriften müssen in beiden Dateien gleich sein. Die wichtigsten Änderungen für Nutzer stehen in beiden Dateien zuerst, weil Google Play nur die ersten 495 Zeichen zeigt.
 3. In `gradle.properties` `appVersionName` und `appVersionCode` setzen. Die Werte gelten für lokale Builds.
 4. Commit „Prepare X.Y.Z“ erstellen. Pull Request nach `dev` mergen.
 5. Pull Request „Release X.Y.Z“ von `dev` nach `main` mergen.
