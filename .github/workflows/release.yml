@@ -120,24 +120,35 @@ jobs:
           "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "dist/$name.apk" | head -3
           echo "name=$name" >> "$GITHUB_OUTPUT"
 
-      - name: Release notes from CHANGELOG.md
+      # GitHub release: the section of CHANGELOG.md (English). Google Play "What's new": English from CHANGELOG.md,
+      # German from CHANGELOG.de.md. Both files have the same version headings.
+      - name: Release notes from CHANGELOG.md and CHANGELOG.de.md
         run: |
           ver="${{ steps.version.outputs.plain }}"
-          awk -v ver="$ver" '
-            /^## / { if (found) exit; if ($0 ~ "^## \\[?" ver "\\]?( |$)") { found = 1; next } }
-            found { print }
-          ' CHANGELOG.md > dist/notes.md
-          if [ ! -s dist/notes.md ]; then
-            awk '/^## / { if (found) exit; if ($0 ~ /^## \[Unreleased\]/) { found = 1; next } } found { print }' CHANGELOG.md > dist/notes.md
-          fi
-          [ -s dist/notes.md ] || echo "Siehe CHANGELOG.md" > dist/notes.md
+          # prints the section of version $ver of file $1; falls back to the section [Unreleased]
+          section() {
+            awk -v ver="$ver" '
+              /^## / { if (found) exit; if ($0 ~ "^## \\[?" ver "\\]?( |$)") { found = 1; next } }
+              found { print }
+            ' "$1" > dist/section.md
+            if [ ! -s dist/section.md ]; then
+              awk '/^## / { if (found) exit; if ($0 ~ /^## \[Unreleased\]/) { found = 1; next } } found { print }' "$1" > dist/section.md
+            fi
+            cat dist/section.md
+          }
           # Play: plain text, max. 500 characters per language
-          lang="${{ vars.PLAY_RELEASE_NOTES_LANG || 'de-DE' }}"
-          mkdir -p dist/whatsnew
-          grep -E '^\s*- ' dist/notes.md | sed -E 's/^\s*- /• /; s/\*\*//g; s/`//g; s/\[([^]]*)\]\([^)]*\)/\1/g' \
-            | head -c 495 > "dist/whatsnew/whatsnew-$lang"
-          [ -s "dist/whatsnew/whatsnew-$lang" ] || echo "Fehlerbehebungen und Verbesserungen" > "dist/whatsnew/whatsnew-$lang"
-          cat "dist/whatsnew/whatsnew-$lang"
+          whatsnew() { # $1 = changelog file, $2 = Play language, $3 = text when the section has no list items
+            mkdir -p dist/whatsnew
+            section "$1" | grep -E '^\s*- ' | sed -E 's/^\s*- /• /; s/\*\*//g; s/`//g; s/\[([^]]*)\]\([^)]*\)/\1/g' \
+              | head -c 495 > "dist/whatsnew/whatsnew-$2" || true
+            [ -s "dist/whatsnew/whatsnew-$2" ] || echo "$3" > "dist/whatsnew/whatsnew-$2"
+            echo "--- whatsnew-$2"; cat "dist/whatsnew/whatsnew-$2"
+          }
+          section CHANGELOG.md > dist/notes.md
+          [ -s dist/notes.md ] || echo "See CHANGELOG.md" > dist/notes.md
+          whatsnew CHANGELOG.md en-US "Bug fixes and improvements"
+          whatsnew CHANGELOG.de.md de-DE "Fehlerbehebungen und Verbesserungen"
+          rm -f dist/section.md
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
