@@ -140,7 +140,8 @@ jobs:
           whatsnew() { # $1 = changelog file, $2 = Play language, $3 = text when the section has no list items
             mkdir -p dist/whatsnew
             section "$1" | grep -E '^\s*- ' | sed -E 's/^\s*- /• /; s/\*\*//g; s/`//g; s/\[([^]]*)\]\([^)]*\)/\1/g' \
-              | head -c 495 > "dist/whatsnew/whatsnew-$2" || true
+              | python3 -c 'import sys; t=sys.stdin.read().strip(); c=max(t[:495].rfind(". "), t[:495].rfind(".\n")); print(t if len(t)<=495 else (t[:c+1] if c>100 else t[:495]))' \
+              > "dist/whatsnew/whatsnew-$2" || true
             [ -s "dist/whatsnew/whatsnew-$2" ] || echo "$3" > "dist/whatsnew/whatsnew-$2"
             echo "--- whatsnew-$2"; cat "dist/whatsnew/whatsnew-$2"
           }
