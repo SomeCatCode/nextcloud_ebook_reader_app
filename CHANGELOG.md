@@ -6,6 +6,9 @@ All notable changes to this app are documented in this file. The format follows 
 
 ## [Unreleased]
 
+### Added
+- **Note about the Nextcloud app "E-Book Reader".** A Nextcloud account needs the app "E-Book Reader" on the server. The dialog "Add account" now names this requirement below the field "Server address". The new button "Show in the Nextcloud App Store" opens the page of the app (`https://apps.nextcloud.com/apps/ebookreader`) in the browser. If the app is missing on the server or is too old, the button is directly next to the error message. Local folders still need no server. All 12 languages have the new texts.
+
 ### Changed
 - **Changelog in English and German.** `CHANGELOG.md` is now in English. `CHANGELOG.de.md` is the German version. The entries from version 1.0.1 are available in both languages, older entries in German only. The GitHub release uses the English text. Google Play gets the "What's new" text in English (`en-US`) and German (`de-DE`).
 - **Dependabot for security updates only.** `.github/dependabot.yml` sets `open-pull-requests-limit: 0`. Dependabot does not open weekly version PRs anymore. Security PRs continue to come. Dependabot opens them against `main`.

@@ -7,6 +7,9 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+### Hinzugefügt
+- **Hinweis auf die Nextcloud-App „E-Book Reader“.** Ein Nextcloud-Konto braucht auf dem Server die App „E-Book Reader“. Der Dialog „Konto hinzufügen“ nennt diese Voraussetzung jetzt unter dem Feld „Serveradresse“. Die neue Schaltfläche „Im Nextcloud App Store zeigen“ öffnet die Seite der App (`https://apps.nextcloud.com/apps/ebookreader`) im Browser. Wenn die App auf dem Server fehlt oder zu alt ist, steht die Schaltfläche direkt bei der Fehlermeldung. Lokale Ordner brauchen weiterhin keinen Server. Alle 12 Sprachen haben die neuen Texte.
+
 ### Geändert
 - **Changelog auf Englisch und Deutsch.** `CHANGELOG.md` ist jetzt englisch. `CHANGELOG.de.md` ist die deutsche Fassung. Die Einträge ab Version 1.0.1 gibt es in beiden Sprachen, ältere Einträge nur auf Deutsch. Das GitHub-Release nutzt den englischen Text. Google Play bekommt die „Neuerungen“ auf Englisch (`en-US`) und Deutsch (`de-DE`).
 - **Dependabot nur noch für Sicherheits-Updates.** `.github/dependabot.yml` setzt `open-pull-requests-limit: 0`. Dependabot öffnet keine wöchentlichen Versions-PRs mehr. Sicherheits-PRs kommen weiterhin. Dependabot öffnet sie gegen `main`.
