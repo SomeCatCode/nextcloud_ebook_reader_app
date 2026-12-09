@@ -7,6 +7,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+## 1.0.6 – 2026-12-09
+
 ### Hinzugefügt
 - **Reader: mehr Einstellungen für den Text.** Die Reader-Einstellungen haben für Bücher mit Text diese neuen Optionen: Schriftart (Schrift des Buchs, Serif, Sans-Serif), Zeilenabstand, Seitenrand und Textfarbe. Dieselben Optionen stehen in „Einstellungen“ als Standard für alle Bücher.
 - **Reader: Design „Schwarz“.** Das Design „Schwarz“ zeigt hellen Text auf schwarzem Hintergrund.

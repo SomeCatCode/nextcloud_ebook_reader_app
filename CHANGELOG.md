@@ -6,6 +6,8 @@ All notable changes to this app are documented in this file. The format follows 
 
 ## [Unreleased]
 
+## 1.0.6 – 2026-12-09
+
 ### Added
 - **Reader: more text settings.** The reader settings have these new options for books with text: font (font of the book, serif, sans-serif), line spacing, side margin and text colour. The same options are in "Settings" as defaults for all books.
 - **Reader: theme "Black".** The theme "Black" shows light text on a black background.
