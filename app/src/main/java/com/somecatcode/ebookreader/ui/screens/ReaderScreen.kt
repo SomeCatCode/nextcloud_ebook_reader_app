@@ -89,6 +89,10 @@ import com.somecatcode.ebookreader.reader.ReaderSettings
 import com.somecatcode.ebookreader.reader.TocItem
 import com.somecatcode.ebookreader.ui.components.BackButton
 import com.somecatcode.ebookreader.ui.components.EmptyState
+import com.somecatcode.ebookreader.ui.components.READER_THEMES
+import com.somecatcode.ebookreader.ui.components.ReaderTextSettings
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import com.somecatcode.ebookreader.ui.util.LocalAppContainer
 import com.somecatcode.ebookreader.ui.util.UiPrefs
 import com.somecatcode.ebookreader.ui.util.containerViewModel
@@ -456,7 +460,10 @@ private fun ReaderSettingsSheet(
     onLongstrip: (Boolean) -> Unit = {},
     onLongstripAuto: () -> Unit = {},
 ) {
-    Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         Text(stringResource(R.string.settings_reader_font_size, settings.fontSize), style = MaterialTheme.typography.bodyLarge)
         Slider(
             value = settings.fontSize.toFloat(),
@@ -465,16 +472,26 @@ private fun ReaderSettingsSheet(
         )
         Text(stringResource(R.string.settings_reader_theme), style = MaterialTheme.typography.bodyLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("auto" to R.string.reader_theme_auto, "light" to R.string.theme_light, "sepia" to R.string.reader_theme_sepia, "dark" to R.string.theme_dark)
-                .forEach { (theme, label) ->
-                    FilterChip(settings.theme == theme, { onChange { it.copy(theme = theme) } }, { Text(stringResource(label)) })
-                }
+            READER_THEMES.forEach { (theme, label) ->
+                FilterChip(settings.theme == theme, { onChange { it.copy(theme = theme) } }, { Text(stringResource(label)) }, Modifier.testTag("reader_theme_$theme"))
+            }
         }
         Text(stringResource(R.string.reader_flow), style = MaterialTheme.typography.bodyLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("paginated" to R.string.reader_flow_paginated, "scrolled" to R.string.reader_flow_scrolled).forEach { (flow, label) ->
-                FilterChip(settings.flow == flow, { onChange { it.copy(flow = flow) } }, { Text(stringResource(label)) })
+                FilterChip(settings.flow == flow, { onChange { it.copy(flow = flow) } }, { Text(stringResource(label)) }, Modifier.testTag("reader_flow_$flow"))
             }
+        }
+        // comics and fixed layouts have no text flow: no chapter scrolling, no text settings
+        if (!isComic && !fixedLayout) {
+            if (settings.flow == "scrolled") {
+                Text(
+                    stringResource(R.string.reader_flow_scrolled_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            ReaderTextSettings(settings, onChange)
         }
         if (isComic) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

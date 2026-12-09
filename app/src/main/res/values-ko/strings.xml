@@ -216,6 +216,17 @@
     <string name="reader_flow">레이아웃</string>
     <string name="reader_flow_paginated">페이지</string>
     <string name="reader_flow_scrolled">스크롤</string>
+    <string name="reader_flow_scrolled_hint">장의 끝에서 한 번 더 스와이프하면 다음 장이 열립니다.</string>
+    <string name="reader_theme_black">검정</string>
+    <string name="reader_font">글꼴</string>
+    <string name="reader_font_book">책 글꼴</string>
+    <string name="reader_font_serif">명조체</string>
+    <string name="reader_font_sans">고딕체</string>
+    <string name="reader_line_height">줄 간격: %1$s</string>
+    <string name="reader_side_margin">좌우 여백: %1$d %%</string>
+    <string name="reader_text_color">글자 색</string>
+    <string name="reader_text_color_theme">테마 색</string>
+    <string name="reader_text_color_hint">글자 색은 책에 지정된 색도 대체합니다. 전자잉크 모드에서는 글자 색을 사용하지 않습니다.</string>
     <string name="reader_comic_zoom">만화 페이지</string>
     <string name="reader_comic_zoom_fit_page">페이지에 맞춤</string>
     <string name="reader_comic_zoom_fit_width">너비에 맞춤</string>

@@ -226,6 +226,17 @@
     <string name="reader_flow">التخطيط</string>
     <string name="reader_flow_paginated">صفحات</string>
     <string name="reader_flow_scrolled">تمرير</string>
+    <string name="reader_flow_scrolled_hint">اسحب بعد نهاية الفصل لفتح الفصل التالي.</string>
+    <string name="reader_theme_black">سوداء</string>
+    <string name="reader_font">الخط</string>
+    <string name="reader_font_book">خط الكتاب</string>
+    <string name="reader_font_serif">خط مذيّل</string>
+    <string name="reader_font_sans">خط غير مذيّل</string>
+    <string name="reader_line_height">تباعد الأسطر: %1$s</string>
+    <string name="reader_side_margin">الهامش الجانبي: %1$d %%</string>
+    <string name="reader_text_color">لون النص</string>
+    <string name="reader_text_color_theme">من السمة</string>
+    <string name="reader_text_color_hint">لون النص يستبدل أيضًا الألوان الثابتة في الكتاب. وضع الحبر الإلكتروني يتجاهل لون النص.</string>
     <string name="reader_comic_zoom">صفحات القصص المصوّرة</string>
     <string name="reader_comic_zoom_fit_page">ملاءمة الصفحة</string>
     <string name="reader_comic_zoom_fit_width">ملاءمة العرض</string>

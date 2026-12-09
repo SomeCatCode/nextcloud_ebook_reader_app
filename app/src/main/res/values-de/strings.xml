@@ -218,6 +218,17 @@
     <string name="reader_flow">Layout</string>
     <string name="reader_flow_paginated">Seiten</string>
     <string name="reader_flow_scrolled">Scrollen</string>
+    <string name="reader_flow_scrolled_hint">Wische über das Ende eines Kapitels hinaus, um das nächste Kapitel zu öffnen.</string>
+    <string name="reader_theme_black">Schwarz</string>
+    <string name="reader_font">Schriftart</string>
+    <string name="reader_font_book">Schrift des Buchs</string>
+    <string name="reader_font_serif">Serif</string>
+    <string name="reader_font_sans">Sans-Serif</string>
+    <string name="reader_line_height">Zeilenabstand: %1$s</string>
+    <string name="reader_side_margin">Seitenrand: %1$d %%</string>
+    <string name="reader_text_color">Textfarbe</string>
+    <string name="reader_text_color_theme">Vom Design</string>
+    <string name="reader_text_color_hint">Eine Textfarbe ersetzt auch feste Farben des Buchs. Der E-Ink-Modus ignoriert die Textfarbe.</string>
     <string name="reader_comic_zoom">Comic-Seiten</string>
     <string name="reader_comic_zoom_fit_page">Ganze Seite</string>
     <string name="reader_comic_zoom_fit_width">Seitenbreite</string>

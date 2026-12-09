@@ -9,11 +9,18 @@ import type { ReaderAnnotation, ReaderLocator } from '../../third_party/nextclou
 export const PROTOCOL_VERSION = 1
 
 export interface ReaderSettings {
-	theme: 'auto' | 'light' | 'dark' | 'sepia'
+	/** `black` = dark theme with a black background */
+	theme: 'auto' | 'light' | 'dark' | 'sepia' | 'black'
 	fontSize: number
+	/** CSS font family (`serif`, `sans-serif`); empty = the font of the book */
 	fontFamily: string
 	lineHeight: number
+	/** Space above and below the text in px */
 	margin: number
+	/** Space at the left and right of the text in percent of the width (text books) */
+	sideMargin: number
+	/** Text colour as `#rrggbb`; empty = the colour of the theme */
+	textColor: string
 	flow: 'paginated' | 'scrolled'
 	maxColumns: number
 	comicSpread: 'single' | 'double'
@@ -36,6 +43,8 @@ export const DEFAULT_SETTINGS: ReaderSettings = {
 	fontFamily: '',
 	lineHeight: 1.6,
 	margin: 48,
+	sideMargin: 7,
+	textColor: '',
 	flow: 'paginated',
 	maxColumns: 2,
 	comicSpread: 'single',

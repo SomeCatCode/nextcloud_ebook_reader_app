@@ -220,6 +220,17 @@
     <string name="reader_flow">Layout</string>
     <string name="reader_flow_paginated">Pagine</string>
     <string name="reader_flow_scrolled">Scorrimento</string>
+    <string name="reader_flow_scrolled_hint">Scorri oltre la fine di un capitolo per aprire il capitolo successivo.</string>
+    <string name="reader_theme_black">Nero</string>
+    <string name="reader_font">Carattere</string>
+    <string name="reader_font_book">Carattere del libro</string>
+    <string name="reader_font_serif">Con grazie</string>
+    <string name="reader_font_sans">Senza grazie</string>
+    <string name="reader_line_height">Interlinea: %1$s</string>
+    <string name="reader_side_margin">Margine laterale: %1$d %%</string>
+    <string name="reader_text_color">Colore del testo</string>
+    <string name="reader_text_color_theme">Dal tema</string>
+    <string name="reader_text_color_hint">Un colore del testo sostituisce anche i colori fissi del libro. La modalità e-ink ignora il colore del testo.</string>
     <string name="reader_comic_zoom">Pagine dei fumetti</string>
     <string name="reader_comic_zoom_fit_page">Adatta alla pagina</string>
     <string name="reader_comic_zoom_fit_width">Adatta alla larghezza</string>

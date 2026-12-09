@@ -10,6 +10,8 @@ import type { FoliateTtsView } from './tts.ts'
 
 import { createReader } from '../../third_party/nextcloud_ebook_reader/packages/reader-core/index.ts'
 import { classifySwipe, GestureController, SWIPE_MAX_MS, tapZone, toCss } from './gestures.ts'
+import type { ChapterEdge } from './host.ts'
+
 import { createHost } from './host.ts'
 import { createTts } from './tts.ts'
 import { PROTOCOL_VERSION } from './protocol.ts'
@@ -190,9 +192,22 @@ overlay.addEventListener('wheel', (e) => scrollPage(e.deltaY), { passive: true }
 window.addEventListener('resize', () => gestures.reset())
 
 /**
+ * Scrolled text: where the open chapter is scrolled to. Null for paged text, comics and fixed layouts.
+ */
+function chapterEdge(): ChapterEdge | null {
+	const view = container.querySelector('foliate-view') as (HTMLElement & { renderer?: HTMLElement & { scrolled?: boolean, start?: number, end?: number, viewSize?: number } }) | null
+	const r = view?.renderer
+	if (!r?.scrolled || typeof r.start !== 'number' || typeof r.end !== 'number' || typeof r.viewSize !== 'number') {
+		return null
+	}
+	return { atStart: r.start <= 2, atEnd: r.viewSize - r.end <= 2 }
+}
+
+/**
  * Swipe handling inside section documents (comics use the gesture overlay): horizontal swipes turn
  * fixed-layout EPUB pages (the paginator turns text pages itself, host.swipe ignores them); quick
- * vertical swipes open the menu (up) or close the book (down).
+ * vertical swipes open the menu (up) or close the book (down). In scrolled text a vertical drag past
+ * the end or the start of the chapter opens the next or the previous chapter.
  *
  * @param doc
  */
@@ -201,11 +216,14 @@ function bindSwipe(doc: Document): void {
 	let startY = 0
 	let startTime = 0
 	let tracking = false
+	let edge: ChapterEdge | null = null
 	doc.addEventListener('touchstart', (e) => {
 		tracking = e.touches.length === 1
 		startX = e.touches[0]?.clientX ?? 0
 		startY = e.touches[0]?.clientY ?? 0
 		startTime = e.timeStamp
+		// the position before the drag: a drag that only reaches the end must not change the chapter
+		edge = chapterEdge()
 	}, { passive: true })
 	doc.addEventListener('touchmove', (e) => {
 		if (e.touches.length > 1) {
@@ -226,9 +244,13 @@ function bindSwipe(doc: Document): void {
 		const kind = classifySwipe(dx, dy)
 		if (kind === 'left' || kind === 'right') {
 			host.swipe(dx)
-		} else if (kind && e.timeStamp - startTime < SWIPE_MAX_MS && doc.getSelection?.()?.type !== 'Range') {
+		} else if (kind && doc.getSelection?.()?.type !== 'Range') {
 			// a drag that selects text is no swipe
-			host.swipeVertical(dy)
+			const chapterTurn = (kind === 'up' && edge?.atEnd) || (kind === 'down' && edge?.atStart)
+			// a slow drag past the edge of a chapter also changes the chapter; other swipes must be quick
+			if (chapterTurn || e.timeStamp - startTime < SWIPE_MAX_MS) {
+				host.swipeVertical(dy, edge)
+			}
 		}
 	}, { passive: true })
 }

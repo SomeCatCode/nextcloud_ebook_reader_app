@@ -218,6 +218,17 @@
     <string name="reader_flow">طرح صفحه</string>
     <string name="reader_flow_paginated">صفحه‌بندی</string>
     <string name="reader_flow_scrolled">اسکرول</string>
+    <string name="reader_flow_scrolled_hint">برای باز کردن فصل بعدی، از پایان فصل فراتر بکشید.</string>
+    <string name="reader_theme_black">سیاه</string>
+    <string name="reader_font">قلم</string>
+    <string name="reader_font_book">قلم کتاب</string>
+    <string name="reader_font_serif">سریف</string>
+    <string name="reader_font_sans">بدون سریف</string>
+    <string name="reader_line_height">فاصلهٔ سطرها: %1$s</string>
+    <string name="reader_side_margin">حاشیهٔ کناری: %1$d %%</string>
+    <string name="reader_text_color">رنگ متن</string>
+    <string name="reader_text_color_theme">از تم</string>
+    <string name="reader_text_color_hint">رنگ متن جایگزین رنگ‌های ثابت کتاب هم می‌شود. حالت E-ink رنگ متن را نادیده می‌گیرد.</string>
     <string name="reader_comic_zoom">صفحه‌های کمیک</string>
     <string name="reader_comic_zoom_fit_page">متناسب با صفحه</string>
     <string name="reader_comic_zoom_fit_width">متناسب با عرض</string>

@@ -6,6 +6,14 @@ All notable changes to this app are documented in this file. The format follows 
 
 ## [Unreleased]
 
+### Added
+- **Reader: more text settings.** The reader settings have these new options for books with text: font (font of the book, serif, sans-serif), line spacing, side margin and text colour. The same options are in "Settings" as defaults for all books.
+- **Reader: theme "Black".** The theme "Black" shows light text on a black background.
+
+### Fixed
+- **Reader: readable text on the dark themes and the theme "Sepia".** Some books set a fixed text colour, for example black. On the dark theme this text was black on a dark background. On the themes "Dark", "Black" and "Sepia" the reader now replaces the text colours and the background colours of the book with the colours of the theme. A text colour of your own also replaces the colours of the book. The theme "Light" still shows the colours of the book.
+- **Reader: next chapter in the layout "Scrolling".** The layout "Scrolling" shows one chapter. At the end of the chapter the reader did not go to the next chapter. Now a swipe past the end of the chapter opens the next chapter. A swipe past the start of the chapter opens the previous chapter. A tap on the left or right edge scrolls by one screen and changes the chapter at the end.
+
 ## 1.0.5 – 2026-12-04
 
 ### Added

@@ -283,12 +283,18 @@ enum class ErrorCode {
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class ReaderSettings(
-    /** `auto|light|dark|sepia` */
+    /** `auto|light|dark|sepia|black` (`black` = dark theme with a black background) */
     @EncodeDefault val theme: String = "auto",
     @EncodeDefault val fontSize: Int = 100,
+    /** CSS font family (`serif`, `sans-serif`); empty = the font of the book. */
     @EncodeDefault val fontFamily: String = "",
     @EncodeDefault val lineHeight: Double = 1.6,
+    /** Space above and below the text in px. */
     @EncodeDefault val margin: Int = 48,
+    /** Space at the left and right of the text in percent of the width (text books). */
+    @EncodeDefault val sideMargin: Int = 7,
+    /** Text colour as `#rrggbb`; empty = the colour of the theme. */
+    @EncodeDefault val textColor: String = "",
     /** `paginated|scrolled` */
     @EncodeDefault val flow: String = "paginated",
     @EncodeDefault val maxColumns: Int = 2,

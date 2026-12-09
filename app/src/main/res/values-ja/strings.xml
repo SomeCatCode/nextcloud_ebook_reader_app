@@ -208,6 +208,17 @@
     <string name="reader_flow">レイアウト</string>
     <string name="reader_flow_paginated">ページ</string>
     <string name="reader_flow_scrolled">スクロール</string>
+    <string name="reader_flow_scrolled_hint">章の終わりからさらにスワイプすると、次の章が開きます。</string>
+    <string name="reader_theme_black">ブラック</string>
+    <string name="reader_font">フォント</string>
+    <string name="reader_font_book">本のフォント</string>
+    <string name="reader_font_serif">明朝体</string>
+    <string name="reader_font_sans">ゴシック体</string>
+    <string name="reader_line_height">行間: %1$s</string>
+    <string name="reader_side_margin">左右の余白: %1$d %%</string>
+    <string name="reader_text_color">文字色</string>
+    <string name="reader_text_color_theme">テーマの色</string>
+    <string name="reader_text_color_hint">文字色は本で指定された色も置き換えます。E Ink モードでは文字色は使われません。</string>
     <string name="reader_comic_zoom">コミックのページ</string>
     <string name="reader_comic_zoom_fit_page">ページに合わせる</string>
     <string name="reader_comic_zoom_fit_width">幅に合わせる</string>
