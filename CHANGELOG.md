@@ -16,7 +16,7 @@ All notable changes to this app are documented in this file. The format follows 
 
 ### Fixed
 - **Reader: readable text on the dark themes and the theme "Sepia".** Some books set a fixed text colour, for example black. On the dark theme this text was black on a dark background. On the themes "Dark", "Black" and "Sepia" the reader now replaces the text colours and the background colours of the book with the colours of the theme. A text colour of your own also replaces the colours of the book. The theme "Light" still shows the colours of the book.
-- **Reader: next chapter in the layout "Scrolling".** The layout "Scrolling" shows one chapter. At the end of the chapter the reader did not go to the next chapter. Now a swipe past the end of the chapter opens the next chapter. A swipe past the start of the chapter opens the previous chapter. A tap on the left or right edge scrolls by one screen and changes the chapter at the end.
+- **Reader: next chapter in the layout "Scrolling".** The layout "Scrolling" shows one chapter. At the end of the chapter the reader did not go to the next chapter. Now a swipe past the end of the chapter opens the next chapter. A swipe past the start of the chapter opens the previous chapter. A tap still opens the menu.
 - **Comics: long strip switched on in an open comic.** When you switched on "Long strip (webtoon)" in an open comic, a swipe opened the menu and the strip did not scroll. Now the strip scrolls at once.
 
 ## 1.0.5 – 2026-12-04

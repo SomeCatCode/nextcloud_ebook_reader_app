@@ -246,7 +246,7 @@ describe('taps and keys', () => {
 		expect(text.fr.calls).toEqual([])
 	})
 
-	it('side taps scroll in scrolled text mode, the center opens the menu', async () => {
+	it('every tap opens the menu in scrolled text mode', async () => {
 		const { host, sent, fr } = setup()
 		host.receive({ ...OPEN, settings: { flow: 'scrolled' } })
 		await flush()
@@ -254,8 +254,12 @@ describe('taps and keys', () => {
 		fr.emit('tap', { zone: 'right' })
 		fr.emit('tap', { zone: 'left' })
 		fr.emit('tap', { zone: 'center' })
-		expect(fr.calls).toEqual(['next', 'prev'])
-		expect(sent).toEqual([{ type: 'tap', zone: 'center' }])
+		expect(fr.calls).toEqual([])
+		expect(sent).toEqual([{ type: 'tap', zone: 'center' }, { type: 'tap', zone: 'center' }, { type: 'tap', zone: 'center' }])
+		// keys (also the volume keys) still scroll by one screen
+		host.handleKey('ArrowRight')
+		host.receive({ type: 'next' })
+		expect(fr.calls).toEqual(['next', 'next'])
 	})
 
 	it('changes the chapter in scrolled text mode only by a swipe past the edge', async () => {

@@ -266,8 +266,9 @@ export function createHost(deps: HostDeps): ReaderHostApi {
 	 */
 	function onTap(zone: 'left' | 'center' | 'right'): void {
 		// a zoomed page never turns by tap: every tap only toggles the bars
-		// scrolled text: a side tap scrolls by one screen and opens the next chapter at the end
-		if (zone === 'center' || isZoomed()) {
+		// scrolled text has no page to turn: every tap toggles the bars (the finger scrolls, a swipe
+		// past the edge of the chapter changes the chapter)
+		if (zone === 'center' || isScrolledText() || isZoomed()) {
 			deps.send({ type: 'tap', zone: 'center' })
 		} else if (zone === 'left') {
 			goLeft()
