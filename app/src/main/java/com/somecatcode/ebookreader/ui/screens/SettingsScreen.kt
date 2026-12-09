@@ -54,6 +54,8 @@ import com.somecatcode.ebookreader.data.repo.AppSettings
 import com.somecatcode.ebookreader.data.repo.SettingsRepository
 import com.somecatcode.ebookreader.reader.ReaderSettings
 import com.somecatcode.ebookreader.ui.components.BackButton
+import com.somecatcode.ebookreader.ui.components.READER_THEMES
+import com.somecatcode.ebookreader.ui.components.ReaderTextSettings
 import com.somecatcode.ebookreader.ui.components.rememberLocalText
 import com.somecatcode.ebookreader.ui.util.AppLinks
 import com.somecatcode.ebookreader.ui.util.containerViewModel
@@ -167,10 +169,7 @@ fun SettingsContent(
                 )
                 Text(stringResource(R.string.settings_reader_theme), style = MaterialTheme.typography.bodyLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(
-                        "auto" to R.string.reader_theme_auto, "light" to R.string.theme_light,
-                        "sepia" to R.string.reader_theme_sepia, "dark" to R.string.theme_dark,
-                    ).forEach { (theme, label) ->
+                    READER_THEMES.forEach { (theme, label) ->
                         FilterChip(
                             selected = reader.theme == theme,
                             onClick = { onUpdateReader { it.copy(theme = theme) } },
@@ -179,6 +178,7 @@ fun SettingsContent(
                         )
                     }
                 }
+                ReaderTextSettings(reader, onUpdateReader)
             }
 
             SectionTitle(R.string.settings_about)

@@ -216,6 +216,17 @@
     <string name="reader_flow">版式</string>
     <string name="reader_flow_paginated">分页</string>
     <string name="reader_flow_scrolled">滚动</string>
+    <string name="reader_flow_scrolled_hint">滑过章节末尾可打开下一章。</string>
+    <string name="reader_theme_black">黑色</string>
+    <string name="reader_font">字体</string>
+    <string name="reader_font_book">书籍字体</string>
+    <string name="reader_font_serif">衬线体</string>
+    <string name="reader_font_sans">无衬线体</string>
+    <string name="reader_line_height">行距：%1$s</string>
+    <string name="reader_side_margin">左右边距：%1$d %%</string>
+    <string name="reader_text_color">文字颜色</string>
+    <string name="reader_text_color_theme">跟随主题</string>
+    <string name="reader_text_color_hint">文字颜色也会替换书中固定的颜色。墨水屏模式会忽略文字颜色。</string>
     <string name="reader_comic_zoom">漫画页面</string>
     <string name="reader_comic_zoom_fit_page">适合页面</string>
     <string name="reader_comic_zoom_fit_width">适合宽度</string>

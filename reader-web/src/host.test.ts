@@ -172,6 +172,26 @@ describe('navigation and settings', () => {
 		expect(eink.at(-1)).toEqual([true, true])
 	})
 
+	it('passes text colour, font and side margin to the reader', async () => {
+		const { host, fr } = setup()
+		host.receive(OPEN)
+		await flush()
+		host.receive({ type: 'setSettings', settings: { theme: 'black', textColor: '#ffb74d', fontFamily: 'serif', lineHeight: 1.9, sideMargin: 12 } })
+		expect(fr.handle.setTheme).toHaveBeenLastCalledWith('black')
+		expect(fr.handle.setTypography).toHaveBeenLastCalledWith(expect.objectContaining({ textColor: '#ffb74d', fontFamily: 'serif', lineHeight: 1.9 }))
+		expect(fr.handle.setLayout).toHaveBeenLastCalledWith(expect.objectContaining({ gap: 12 }))
+	})
+
+	it('e-ink mode shows the black theme as dark and drops the text colour', async () => {
+		const { host, fr, eink } = setup()
+		host.receive(OPEN)
+		await flush()
+		host.receive({ type: 'setSettings', settings: { theme: 'black', textColor: '#ffb74d', einkMode: true } })
+		expect(fr.handle.setTheme).toHaveBeenLastCalledWith('dark')
+		expect(fr.handle.setTypography).toHaveBeenLastCalledWith(expect.objectContaining({ textColor: '' }))
+		expect(eink.at(-1)).toEqual([true, true])
+	})
+
 	it('destroy tears the reader down', async () => {
 		const { host, fr } = setup()
 		host.receive(OPEN)
@@ -211,14 +231,50 @@ describe('taps and keys', () => {
 		expect(text.fr.calls).toEqual([])
 	})
 
-	it('every tap is the center in scrolled text mode', async () => {
+	it('side taps scroll in scrolled text mode, the center opens the menu', async () => {
 		const { host, sent, fr } = setup()
 		host.receive({ ...OPEN, settings: { flow: 'scrolled' } })
 		await flush()
 		sent.length = 0
+		fr.emit('tap', { zone: 'right' })
 		fr.emit('tap', { zone: 'left' })
+		fr.emit('tap', { zone: 'center' })
+		expect(fr.calls).toEqual(['next', 'prev'])
 		expect(sent).toEqual([{ type: 'tap', zone: 'center' }])
+	})
+
+	it('changes the chapter in scrolled text mode only by a swipe past the edge', async () => {
+		const { host, sent, fr } = setup()
+		host.receive({ ...OPEN, settings: { flow: 'scrolled' } })
+		await flush()
+		sent.length = 0
+		// in the middle of the chapter: the drag only scrolls
+		host.swipeVertical(-120, { atStart: false, atEnd: false })
+		host.swipeVertical(120, { atStart: false, atEnd: false })
+		// wrong direction at an edge: nothing
+		host.swipeVertical(120, { atStart: false, atEnd: true })
+		host.swipeVertical(-120, { atStart: true, atEnd: false })
 		expect(fr.calls).toEqual([])
+		// finger up at the end: next chapter; finger down at the start: previous chapter
+		host.swipeVertical(-120, { atStart: false, atEnd: true })
+		host.swipeVertical(120, { atStart: true, atEnd: false })
+		expect(fr.calls).toEqual(['next', 'prev'])
+		// a chapter shorter than the screen is at both edges
+		host.swipeVertical(-120, { atStart: true, atEnd: true })
+		host.swipeVertical(120, { atStart: true, atEnd: true })
+		expect(fr.calls).toEqual(['next', 'prev', 'next', 'prev'])
+		// never the menu or close gesture
+		expect(sent).toEqual([])
+	})
+
+	it('ignores the chapter edge for paged text', async () => {
+		const { host, sent, fr } = setup()
+		host.receive(OPEN)
+		await flush()
+		sent.length = 0
+		host.swipeVertical(-120, { atStart: true, atEnd: true })
+		expect(fr.calls).toEqual([])
+		expect(sent).toEqual([{ type: 'swipe', direction: 'up' }])
 	})
 
 	it('reports vertical swipes except in scrolled text mode and while zoomed', async () => {

@@ -218,6 +218,17 @@
     <string name="reader_flow">Düzen</string>
     <string name="reader_flow_paginated">Sayfalar</string>
     <string name="reader_flow_scrolled">Kaydırma</string>
+    <string name="reader_flow_scrolled_hint">Sonraki bölümü açmak için bölümün sonundan öteye kaydır.</string>
+    <string name="reader_theme_black">Siyah</string>
+    <string name="reader_font">Yazı tipi</string>
+    <string name="reader_font_book">Kitabın yazı tipi</string>
+    <string name="reader_font_serif">Tırnaklı</string>
+    <string name="reader_font_sans">Tırnaksız</string>
+    <string name="reader_line_height">Satır aralığı: %1$s</string>
+    <string name="reader_side_margin">Kenar boşluğu: %%%1$d</string>
+    <string name="reader_text_color">Metin rengi</string>
+    <string name="reader_text_color_theme">Temadan</string>
+    <string name="reader_text_color_hint">Metin rengi, kitabın sabit renklerinin de yerine geçer. E-ink modu metin rengini yok sayar.</string>
     <string name="reader_comic_zoom">Çizgi roman sayfaları</string>
     <string name="reader_comic_zoom_fit_page">Sayfaya sığdır</string>
     <string name="reader_comic_zoom_fit_width">Genişliğe sığdır</string>

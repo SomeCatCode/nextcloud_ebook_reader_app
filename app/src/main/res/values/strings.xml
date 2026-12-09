@@ -218,6 +218,17 @@
     <string name="reader_flow">Layout</string>
     <string name="reader_flow_paginated">Pages</string>
     <string name="reader_flow_scrolled">Scrolling</string>
+    <string name="reader_flow_scrolled_hint">Swipe past the end of a chapter to open the next chapter.</string>
+    <string name="reader_theme_black">Black</string>
+    <string name="reader_font">Font</string>
+    <string name="reader_font_book">Book font</string>
+    <string name="reader_font_serif">Serif</string>
+    <string name="reader_font_sans">Sans-serif</string>
+    <string name="reader_line_height">Line spacing: %1$s</string>
+    <string name="reader_side_margin">Side margin: %1$d %%</string>
+    <string name="reader_text_color">Text colour</string>
+    <string name="reader_text_color_theme">From theme</string>
+    <string name="reader_text_color_hint">A text colour also replaces fixed colours of the book. E-ink mode ignores the text colour.</string>
     <string name="reader_comic_zoom">Comic pages</string>
     <string name="reader_comic_zoom_fit_page">Fit page</string>
     <string name="reader_comic_zoom_fit_width">Fit width</string>

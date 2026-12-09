@@ -7,6 +7,14 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+### Hinzugefügt
+- **Reader: mehr Einstellungen für den Text.** Die Reader-Einstellungen haben für Bücher mit Text diese neuen Optionen: Schriftart (Schrift des Buchs, Serif, Sans-Serif), Zeilenabstand, Seitenrand und Textfarbe. Dieselben Optionen stehen in „Einstellungen“ als Standard für alle Bücher.
+- **Reader: Design „Schwarz“.** Das Design „Schwarz“ zeigt hellen Text auf schwarzem Hintergrund.
+
+### Behoben
+- **Reader: lesbarer Text in den dunklen Designs und im Design „Sepia“.** Manche Bücher legen eine feste Textfarbe fest, zum Beispiel Schwarz. Im dunklen Design war dieser Text schwarz auf dunklem Hintergrund. In den Designs „Dunkel“, „Schwarz“ und „Sepia“ ersetzt der Reader jetzt die Textfarben und die Hintergrundfarben des Buchs durch die Farben des Designs. Eine eigene Textfarbe ersetzt die Farben des Buchs ebenfalls. Das Design „Hell“ zeigt weiterhin die Farben des Buchs.
+- **Reader: nächstes Kapitel im Layout „Scrollen“.** Das Layout „Scrollen“ zeigt ein Kapitel. Am Ende des Kapitels wechselte der Reader nicht zum nächsten Kapitel. Jetzt öffnet ein Wisch über das Ende des Kapitels hinaus das nächste Kapitel. Ein Wisch über den Anfang des Kapitels hinaus öffnet das vorherige Kapitel. Ein Tipp auf den linken oder rechten Rand scrollt um eine Bildschirmhöhe und wechselt am Ende das Kapitel.
+
 ## 1.0.5 – 2026-12-04
 
 ### Hinzugefügt
