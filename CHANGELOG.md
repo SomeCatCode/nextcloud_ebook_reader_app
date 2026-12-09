@@ -9,10 +9,15 @@ All notable changes to this app are documented in this file. The format follows 
 ### Added
 - **Reader: more text settings.** The reader settings have these new options for books with text: font (font of the book, serif, sans-serif), line spacing, side margin and text colour. The same options are in "Settings" as defaults for all books.
 - **Reader: theme "Black".** The theme "Black" shows light text on a black background.
+- **Reader: settings for the text layout.** The reader settings have these new options for books with text: justified text, hyphenation, paragraph spacing, first-line indent, word spacing and letter spacing. Paragraph spacing and first-line indent can keep the value of the book.
+- **Reader: more colour options.** The option "Replace book colours on the light theme too" replaces fixed colours of the book on the theme "Light". The option "Images on dark themes" dims or inverts the images of a text book on the themes "Dark" and "Black". Comics are not changed.
+- **Reader: turn pages with the volume keys.** The reader settings have the switch "Turn pages with the volume keys". Volume down opens the next page, volume up opens the previous page. While the app reads aloud, the volume keys change the volume.
+- **Reader: page in the position.** The menu of the reader shows the chapter, the page and the percent, for example "Chapter 3 · Page 41 of 280 · 15 %". In the layout "Scrolling" and in a long strip a short note shows the same position while you scroll. A text book counts pages of equal text length, so the page does not change with the font size.
 
 ### Fixed
 - **Reader: readable text on the dark themes and the theme "Sepia".** Some books set a fixed text colour, for example black. On the dark theme this text was black on a dark background. On the themes "Dark", "Black" and "Sepia" the reader now replaces the text colours and the background colours of the book with the colours of the theme. A text colour of your own also replaces the colours of the book. The theme "Light" still shows the colours of the book.
 - **Reader: next chapter in the layout "Scrolling".** The layout "Scrolling" shows one chapter. At the end of the chapter the reader did not go to the next chapter. Now a swipe past the end of the chapter opens the next chapter. A swipe past the start of the chapter opens the previous chapter. A tap on the left or right edge scrolls by one screen and changes the chapter at the end.
+- **Comics: long strip switched on in an open comic.** When you switched on "Long strip (webtoon)" in an open comic, a swipe opened the menu and the strip did not scroll. Now the strip scrolls at once.
 
 ## 1.0.5 – 2026-12-04
 

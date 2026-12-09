@@ -48,8 +48,8 @@ fun createReaderHost(context: Context, container: AppContainer, key: BookKey): R
 
 /** The WebView of the reader, bound to [host]. */
 @Composable
-fun ReaderSurface(host: ReaderHost, modifier: Modifier = Modifier) {
-    ReaderView((host as BindingReaderHost).impl, modifier)
+fun ReaderSurface(host: ReaderHost, modifier: Modifier = Modifier, volumeKeysTurnPages: Boolean = false) {
+    ReaderView((host as BindingReaderHost).impl, modifier, volumeKeysTurnPages = volumeKeysTurnPages)
 }
 
 /** Binds the request proxy to the book before every [HostToReader.Open]. */

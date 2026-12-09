@@ -21,6 +21,11 @@ class UiPrefs(context: Context) : ReadAloudPrefs {
         get() = prefs.getBoolean("reader_keep_screen_on", true)
         set(value) = prefs.edit().putBoolean("reader_keep_screen_on", value).apply()
 
+    /** The volume keys turn pages in the reader. */
+    var readerVolumeKeys: Boolean
+        get() = prefs.getBoolean("reader_volume_keys", false)
+        set(value) = prefs.edit().putBoolean("reader_volume_keys", value).apply()
+
     /** The introduction ([com.somecatcode.ebookreader.ui.screens.GuideScreen]) was shown once. */
     var guideShown: Boolean
         get() = prefs.getBoolean("guide_shown", false)

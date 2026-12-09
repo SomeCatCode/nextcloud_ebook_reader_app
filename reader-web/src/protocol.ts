@@ -21,6 +21,22 @@ export interface ReaderSettings {
 	sideMargin: number
 	/** Text colour as `#rrggbb`; empty = the colour of the theme */
 	textColor: string
+	/** Justified paragraphs; false = the alignment of the book */
+	justify: boolean
+	/** Automatic hyphenation; false = the hyphenation of the book */
+	hyphenate: boolean
+	/** Space between paragraphs in em; negative = the space of the book */
+	paragraphSpacing: number
+	/** Indent of the first line of a paragraph in em; negative = the indent of the book */
+	textIndent: number
+	/** Additional space between words in px; 0 = normal */
+	wordSpacing: number
+	/** Additional space between characters in px; 0 = normal */
+	letterSpacing: number
+	/** The colours of the theme also replace the colours of the book on the light theme */
+	overrideColors: boolean
+	/** Images of text books on the dark themes */
+	darkImages: 'none' | 'dim' | 'invert'
 	flow: 'paginated' | 'scrolled'
 	maxColumns: number
 	comicSpread: 'single' | 'double'
@@ -45,6 +61,14 @@ export const DEFAULT_SETTINGS: ReaderSettings = {
 	margin: 48,
 	sideMargin: 7,
 	textColor: '',
+	justify: false,
+	hyphenate: false,
+	paragraphSpacing: -1,
+	textIndent: -1,
+	wordSpacing: 0,
+	letterSpacing: 0,
+	overrideColors: false,
+	darkImages: 'none',
 	flow: 'paginated',
 	maxColumns: 2,
 	comicSpread: 'single',

@@ -295,6 +295,22 @@ data class ReaderSettings(
     @EncodeDefault val sideMargin: Int = 7,
     /** Text colour as `#rrggbb`; empty = the colour of the theme. */
     @EncodeDefault val textColor: String = "",
+    /** Justified paragraphs; false = the alignment of the book. */
+    @EncodeDefault val justify: Boolean = false,
+    /** Automatic hyphenation; false = the hyphenation of the book. */
+    @EncodeDefault val hyphenate: Boolean = false,
+    /** Space between paragraphs in em; negative = the space of the book. */
+    @EncodeDefault val paragraphSpacing: Double = -1.0,
+    /** Indent of the first line of a paragraph in em; negative = the indent of the book. */
+    @EncodeDefault val textIndent: Double = -1.0,
+    /** Additional space between words in px. */
+    @EncodeDefault val wordSpacing: Double = 0.0,
+    /** Additional space between characters in px. */
+    @EncodeDefault val letterSpacing: Double = 0.0,
+    /** The colours of the theme also replace the colours of the book on the light theme. */
+    @EncodeDefault val overrideColors: Boolean = false,
+    /** Images of text books on the dark themes: `none|dim|invert`. */
+    @EncodeDefault val darkImages: String = "none",
     /** `paginated|scrolled` */
     @EncodeDefault val flow: String = "paginated",
     @EncodeDefault val maxColumns: Int = 2,
