@@ -19,6 +19,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 - **Reader: lesbarer Text in den dunklen Designs und im Design „Sepia“.** Manche Bücher legen eine feste Textfarbe fest, zum Beispiel Schwarz. Im dunklen Design war dieser Text schwarz auf dunklem Hintergrund. In den Designs „Dunkel“, „Schwarz“ und „Sepia“ ersetzt der Reader jetzt die Textfarben und die Hintergrundfarben des Buchs durch die Farben des Designs. Eine eigene Textfarbe ersetzt die Farben des Buchs ebenfalls. Das Design „Hell“ zeigt weiterhin die Farben des Buchs.
 - **Reader: nächstes Kapitel im Layout „Scrollen“.** Das Layout „Scrollen“ zeigt ein Kapitel. Am Ende des Kapitels wechselte der Reader nicht zum nächsten Kapitel. Jetzt öffnet ein Wisch über das Ende des Kapitels hinaus das nächste Kapitel. Ein Wisch über den Anfang des Kapitels hinaus öffnet das vorherige Kapitel. Ein Tipp öffnet weiterhin das Menü.
 - **Comics: langer Streifen im geöffneten Comic eingeschaltet.** Wenn du „Langer Streifen (Webtoon)“ in einem geöffneten Comic eingeschaltet hast, öffnete ein Wisch das Menü und der Streifen scrollte nicht. Jetzt scrollt der Streifen sofort.
+- **Reader: Fehler am Ende des Buchs im Layout „Scrollen“.** Im Layout „Scrollen“ zeigte ein Wisch über das Ende des letzten Kapitels hinaus den Fehler „Das Buch konnte nicht geöffnet werden“. Derselbe Fehler trat am Anfang des ersten Kapitels auf. Jetzt bleibt der Reader an dieser Position.
+- **Reader: 100 % am Ende des Buchs.** Der Reader berechnete den Fortschritt vom oberen Rand des Bildschirms. Auf der letzten Seite blieb der Fortschritt unter 100 %. Jetzt beträgt der Fortschritt 100 %, wenn das Ende des Buchs auf dem Bildschirm ist.
 
 ## 1.0.5 – 2026-12-04
 
