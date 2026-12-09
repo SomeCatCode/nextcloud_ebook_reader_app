@@ -182,6 +182,21 @@ describe('navigation and settings', () => {
 		expect(fr.handle.setLayout).toHaveBeenLastCalledWith(expect.objectContaining({ gap: 12 }))
 	})
 
+	it('passes the text layout options to the reader', async () => {
+		const { host, fr } = setup()
+		host.receive(OPEN)
+		await flush()
+		// the defaults change nothing in the book
+		host.receive({ type: 'setSettings', settings: { fontSize: 110 } })
+		expect(fr.handle.setTypography).toHaveBeenLastCalledWith(expect.objectContaining({
+			justify: false, hyphenate: false, paragraphSpacing: -1, textIndent: -1, wordSpacing: 0, letterSpacing: 0, overrideColors: false, darkImages: 'none',
+		}))
+		host.receive({ type: 'setSettings', settings: { justify: true, hyphenate: true, paragraphSpacing: 0.6, textIndent: 1.5, wordSpacing: 2, letterSpacing: 0.5, overrideColors: true, darkImages: 'invert' } })
+		expect(fr.handle.setTypography).toHaveBeenLastCalledWith(expect.objectContaining({
+			justify: true, hyphenate: true, paragraphSpacing: 0.6, textIndent: 1.5, wordSpacing: 2, letterSpacing: 0.5, overrideColors: true, darkImages: 'invert',
+		}))
+	})
+
 	it('e-ink mode shows the black theme as dark and drops the text colour', async () => {
 		const { host, fr, eink } = setup()
 		host.receive(OPEN)
@@ -231,7 +246,7 @@ describe('taps and keys', () => {
 		expect(text.fr.calls).toEqual([])
 	})
 
-	it('side taps scroll in scrolled text mode, the center opens the menu', async () => {
+	it('every tap opens the menu in scrolled text mode', async () => {
 		const { host, sent, fr } = setup()
 		host.receive({ ...OPEN, settings: { flow: 'scrolled' } })
 		await flush()
@@ -239,8 +254,12 @@ describe('taps and keys', () => {
 		fr.emit('tap', { zone: 'right' })
 		fr.emit('tap', { zone: 'left' })
 		fr.emit('tap', { zone: 'center' })
-		expect(fr.calls).toEqual(['next', 'prev'])
-		expect(sent).toEqual([{ type: 'tap', zone: 'center' }])
+		expect(fr.calls).toEqual([])
+		expect(sent).toEqual([{ type: 'tap', zone: 'center' }, { type: 'tap', zone: 'center' }, { type: 'tap', zone: 'center' }])
+		// keys (also the volume keys) still scroll by one screen
+		host.handleKey('ArrowRight')
+		host.receive({ type: 'next' })
+		expect(fr.calls).toEqual(['next', 'next'])
 	})
 
 	it('changes the chapter in scrolled text mode only by a swipe past the edge', async () => {
@@ -459,6 +478,24 @@ describe('long strip', () => {
 		expect(comic.created[0].layout?.comicLongstrip).toBe(true)
 		expect(comic.sent[0]).toMatchObject({ type: 'opened', info: { isComic: true, longstrip: true } })
 		expect(comic.comicMode).toEqual([false, false])
+	})
+
+	it('switches the gesture layer when the long strip changes in the open comic', async () => {
+		const comic = setup(fakeReader({ info: { isComic: true, fixedLayout: true } }))
+		comic.host.receive({ ...OPEN, book: { ...OPEN.book, format: 'cbz' } })
+		await flush()
+		expect(comic.comicMode.at(-1)).toBe(true)
+		comic.host.receive({ type: 'setSettings', settings: { comicLongstrip: true } })
+		expect(comic.comicMode.at(-1)).toBe(false)
+		comic.host.receive({ type: 'setSettings', settings: { comicLongstrip: false } })
+		expect(comic.comicMode.at(-1)).toBe(true)
+		// a text book never gets the gesture layer
+		const text = setup()
+		text.host.receive(OPEN)
+		await flush()
+		const before = text.comicMode.length
+		text.host.receive({ type: 'setSettings', settings: { comicLongstrip: true } })
+		expect(text.comicMode.length).toBe(before)
 	})
 
 	it('paged comics keep the gesture layer', async () => {

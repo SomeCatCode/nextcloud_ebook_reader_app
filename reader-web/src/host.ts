@@ -74,7 +74,20 @@ function toTheme(s: ReaderSettings): ReaderThemeName {
  */
 function toTypography(s: ReaderSettings): ReaderTypography {
 	// e-ink mode forces black and white: no text colour of the user
-	return { fontSize: s.fontSize, fontFamily: s.fontFamily, lineHeight: s.lineHeight, textColor: s.einkMode ? '' : s.textColor }
+	return {
+		fontSize: s.fontSize,
+		fontFamily: s.fontFamily,
+		lineHeight: s.lineHeight,
+		textColor: s.einkMode ? '' : s.textColor,
+		justify: s.justify,
+		hyphenate: s.hyphenate,
+		paragraphSpacing: s.paragraphSpacing,
+		textIndent: s.textIndent,
+		wordSpacing: s.wordSpacing,
+		letterSpacing: s.letterSpacing,
+		overrideColors: s.overrideColors,
+		darkImages: s.darkImages,
+	}
 }
 
 /**
@@ -253,8 +266,9 @@ export function createHost(deps: HostDeps): ReaderHostApi {
 	 */
 	function onTap(zone: 'left' | 'center' | 'right'): void {
 		// a zoomed page never turns by tap: every tap only toggles the bars
-		// scrolled text: a side tap scrolls by one screen and opens the next chapter at the end
-		if (zone === 'center' || isZoomed()) {
+		// scrolled text has no page to turn: every tap toggles the bars (the finger scrolls, a swipe
+		// past the edge of the chapter changes the chapter)
+		if (zone === 'center' || isScrolledText() || isZoomed()) {
 			deps.send({ type: 'tap', zone: 'center' })
 		} else if (zone === 'left') {
 			goLeft()
@@ -346,6 +360,10 @@ export function createHost(deps: HostDeps): ReaderHostApi {
 		}
 		// layout changes (fit-page/fit-width, spreads) move the page under the zoom
 		deps.zoom?.reset()
+		// the long strip can change while the comic is open: it scrolls natively, the gesture layer would swallow the scrolling
+		if (!opening && reader.getInfo()?.isComic && 'comicLongstrip' in patch) {
+			deps.onComicMode?.(!settings.comicLongstrip)
+		}
 		reader.setTheme(toTheme(settings))
 		reader.setTypography(toTypography(settings))
 		reader.setLayout(toLayout(settings)).catch((e) => deps.send({ type: 'error', ...toBridgeError(e) }))

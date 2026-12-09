@@ -6,8 +6,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -15,6 +18,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -58,6 +62,43 @@ const val LINE_HEIGHT_MIN = 1.0
 const val LINE_HEIGHT_MAX = 2.4
 const val SIDE_MARGIN_MIN = 2
 const val SIDE_MARGIN_MAX = 20
+
+/** Images of text books on the dark themes (`ReaderSettings.darkImages`). */
+val READER_DARK_IMAGES = listOf(
+    "none" to R.string.reader_images_none,
+    "dim" to R.string.reader_images_dim,
+    "invert" to R.string.reader_images_invert,
+)
+
+/**
+ * A slider with whole positions for a setting that can also keep the value of the book.
+ * Position -1 = the value of the book (only with [fromBook]), position n = n * [step].
+ */
+class SteppedSetting(val step: Double, val positions: Int, val fromBook: Boolean) {
+    val first: Int get() = if (fromBook) -1 else 0
+
+    /** Slider position of a stored value. */
+    fun positionOf(value: Double): Int =
+        if (value < 0) first else (value / step).roundToInt().coerceIn(0, positions)
+
+    /** Stored value of a slider position; a negative value means "from the book". */
+    fun valueOf(position: Float): Double {
+        val p = position.roundToInt().coerceIn(first, positions)
+        return if (p < 0) -1.0 else (p * step * 100).roundToInt() / 100.0
+    }
+}
+
+/** Space between paragraphs: from the book, or 0 to 2 em. */
+val PARAGRAPH_SPACING = SteppedSetting(step = 0.2, positions = 10, fromBook = true)
+
+/** Indent of the first line: from the book, or 0 to 3 em. */
+val TEXT_INDENT = SteppedSetting(step = 0.5, positions = 6, fromBook = true)
+
+/** Additional space between words: 0 to 8 px. */
+val WORD_SPACING = SteppedSetting(step = 1.0, positions = 8, fromBook = false)
+
+/** Additional space between characters: 0 to 3 px. */
+val LETTER_SPACING = SteppedSetting(step = 0.5, positions = 6, fromBook = false)
 
 /** Slider position to a line height with one decimal inside the allowed range. */
 fun lineHeightOf(value: Float): Double =
@@ -110,6 +151,27 @@ fun ReaderTextSettings(settings: ReaderSettings, onChange: ((ReaderSettings) -> 
         modifier = Modifier.testTag("reader_side_margin"),
     )
 
+    val locale = LocalLocale.current.platformLocale
+    val fromBook = stringResource(R.string.reader_from_book)
+    SteppedSlider(
+        PARAGRAPH_SPACING, settings.paragraphSpacing, "reader_paragraph_spacing",
+        label = { v -> stringResource(R.string.reader_paragraph_spacing, if (v < 0) fromBook else String.format(locale, "%.1f", v)) },
+    ) { v -> onChange { it.copy(paragraphSpacing = v) } }
+    SteppedSlider(
+        TEXT_INDENT, settings.textIndent, "reader_text_indent",
+        label = { v -> stringResource(R.string.reader_text_indent, if (v < 0) fromBook else String.format(locale, "%.1f", v)) },
+    ) { v -> onChange { it.copy(textIndent = v) } }
+    SteppedSlider(
+        WORD_SPACING, settings.wordSpacing, "reader_word_spacing",
+        label = { v -> stringResource(R.string.reader_word_spacing, String.format(locale, "%.0f", v)) },
+    ) { v -> onChange { it.copy(wordSpacing = v) } }
+    SteppedSlider(
+        LETTER_SPACING, settings.letterSpacing, "reader_letter_spacing",
+        label = { v -> stringResource(R.string.reader_letter_spacing, String.format(locale, "%.1f", v)) },
+    ) { v -> onChange { it.copy(letterSpacing = v) } }
+    SwitchRow(R.string.reader_justify, settings.justify, "reader_justify") { v -> onChange { it.copy(justify = v) } }
+    SwitchRow(R.string.reader_hyphenate, settings.hyphenate, "reader_hyphenate") { v -> onChange { it.copy(hyphenate = v) } }
+
     val colorLabel = stringResource(R.string.reader_text_color)
     Text(colorLabel, style = MaterialTheme.typography.bodyLarge)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -148,4 +210,49 @@ fun ReaderTextSettings(settings: ReaderSettings, onChange: ((ReaderSettings) -> 
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+    SwitchRow(R.string.reader_override_colors, settings.overrideColors, "reader_override_colors") { v -> onChange { it.copy(overrideColors = v) } }
+
+    Text(stringResource(R.string.reader_images_dark), style = MaterialTheme.typography.bodyLarge)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        READER_DARK_IMAGES.forEach { (mode, label) ->
+            FilterChip(
+                selected = settings.darkImages == mode,
+                onClick = { onChange { it.copy(darkImages = mode) } },
+                label = { Text(stringResource(label)) },
+                modifier = Modifier.testTag("reader_images_$mode"),
+            )
+        }
+    }
+}
+
+/** A label with the current value and a slider with whole positions. */
+@Composable
+private fun SteppedSlider(
+    setting: SteppedSetting,
+    value: Double,
+    tag: String,
+    label: @Composable (Double) -> String,
+    onValue: (Double) -> Unit,
+) {
+    val position = setting.positionOf(value)
+    Text(label(setting.valueOf(position.toFloat())), style = MaterialTheme.typography.bodyLarge)
+    Slider(
+        value = position.toFloat(),
+        onValueChange = { p -> onValue(setting.valueOf(p)) },
+        valueRange = setting.first.toFloat()..setting.positions.toFloat(),
+        steps = setting.positions - setting.first - 1,
+        modifier = Modifier.testTag(tag),
+    )
+}
+
+/** A label with a switch; the whole row toggles. */
+@Composable
+fun SwitchRow(label: Int, checked: Boolean, tag: String, onChecked: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().toggleable(value = checked, role = Role.Switch, onValueChange = onChecked).testTag(tag),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(label), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        Switch(checked, onCheckedChange = null)
+    }
 }

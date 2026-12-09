@@ -79,6 +79,14 @@ class ReaderBridgeTest {
         assertEquals(ReaderSettings(theme = "dark", fontSize = 120, flow = "scrolled"), old)
         assertEquals("", old.textColor)
         assertEquals(7, old.sideMargin)
+        assertEquals(-1.0, old.paragraphSpacing, 0.0)
+        assertEquals("none", old.darkImages)
+        val layout = roundTrip(HostToReader.SetSettings(ReaderSettings(justify = true, paragraphSpacing = 0.6, darkImages = "invert")))
+        assertEquals(JsonPrimitive(true), layout["settings"]!!.jsonObject["justify"])
+        assertEquals(JsonPrimitive(false), layout["settings"]!!.jsonObject["hyphenate"])
+        assertEquals(0.6, layout["settings"]!!.jsonObject["paragraphSpacing"]!!.jsonPrimitive.content.toDouble(), 0.0)
+        assertEquals(-1.0, layout["settings"]!!.jsonObject["textIndent"]!!.jsonPrimitive.content.toDouble(), 0.0)
+        assertEquals("invert", layout["settings"]!!.jsonObject["darkImages"]!!.jsonPrimitive.content)
     }
 
     @Test
