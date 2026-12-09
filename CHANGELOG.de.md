@@ -7,6 +7,25 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+## 1.0.6 – 2026-12-09
+
+### Hinzugefügt
+- **Reader: mehr Einstellungen für den Text.** Die Reader-Einstellungen haben für Bücher mit Text diese neuen Optionen: Schriftart (Schrift des Buchs, Serif, Sans-Serif), Zeilenabstand, Seitenrand und Textfarbe. Dieselben Optionen stehen in „Einstellungen“ als Standard für alle Bücher.
+- **Reader: Design „Schwarz“.** Das Design „Schwarz“ zeigt hellen Text auf schwarzem Hintergrund.
+- **Reader: Einstellungen für das Textlayout.** Die Reader-Einstellungen haben für Bücher mit Text diese neuen Optionen: Blocksatz, Silbentrennung, Absatzabstand, Einzug der ersten Zeile, Wortabstand und Zeichenabstand. Absatzabstand und Einzug können den Wert des Buchs behalten.
+- **Reader: mehr Optionen für Farben.** Die Option „Farben des Buchs auch im Design ‚Hell‘ ersetzen“ ersetzt feste Farben des Buchs im Design „Hell“. Die Option „Bilder in dunklen Designs“ dunkelt die Bilder eines Textbuchs in den Designs „Dunkel“ und „Schwarz“ ab oder invertiert sie. Comics bleiben unverändert.
+- **Reader: mit den Lautstärketasten blättern.** Die Reader-Einstellungen haben den Schalter „Mit den Lautstärketasten blättern“. „Leiser“ öffnet die nächste Seite, „Lauter“ öffnet die vorherige Seite. Während die App vorliest, ändern die Lautstärketasten die Lautstärke.
+- **Reader: Seite in der Position.** Das Menü des Readers zeigt das Kapitel, die Seite und die Prozentzahl, zum Beispiel „Kapitel 3 · Seite 41 von 280 · 15 %“. Im Layout „Scrollen“ und im langen Streifen zeigt ein kurzer Hinweis dieselbe Position, während du scrollst. Ein Textbuch zählt Seiten mit gleicher Textlänge, daher ändert die Schriftgröße die Seite nicht.
+
+### Behoben
+- **Reader: lesbarer Text in den dunklen Designs und im Design „Sepia“.** Manche Bücher legen eine feste Textfarbe fest, zum Beispiel Schwarz. Im dunklen Design war dieser Text schwarz auf dunklem Hintergrund. In den Designs „Dunkel“, „Schwarz“ und „Sepia“ ersetzt der Reader jetzt die Textfarben und die Hintergrundfarben des Buchs durch die Farben des Designs. Eine eigene Textfarbe ersetzt die Farben des Buchs ebenfalls. Das Design „Hell“ zeigt weiterhin die Farben des Buchs.
+- **Reader: nächstes Kapitel im Layout „Scrollen“.** Das Layout „Scrollen“ zeigt ein Kapitel. Am Ende des Kapitels wechselte der Reader nicht zum nächsten Kapitel. Jetzt öffnet ein Wisch über das Ende des Kapitels hinaus das nächste Kapitel. Ein Wisch über den Anfang des Kapitels hinaus öffnet das vorherige Kapitel. Ein Tipp öffnet weiterhin das Menü.
+- **Comics: langer Streifen im geöffneten Comic eingeschaltet.** Wenn du „Langer Streifen (Webtoon)“ in einem geöffneten Comic eingeschaltet hast, öffnete ein Wisch das Menü und der Streifen scrollte nicht. Jetzt scrollt der Streifen sofort.
+- **Reader: Fehler am Ende des Buchs im Layout „Scrollen“.** Im Layout „Scrollen“ zeigte ein Wisch über das Ende des letzten Kapitels hinaus den Fehler „Das Buch konnte nicht geöffnet werden“. Derselbe Fehler trat am Anfang des ersten Kapitels auf. Jetzt bleibt der Reader an dieser Position.
+- **Reader: 100 % am Ende des Buchs.** Der Reader berechnete den Fortschritt vom oberen Rand des Bildschirms. Auf der letzten Seite blieb der Fortschritt unter 100 %. Jetzt beträgt der Fortschritt 100 %, wenn das Ende des Buchs auf dem Bildschirm ist.
+- **Reader: letzte Seite im langen Streifen.** Der lange Streifen zeigte die Seite am oberen Rand des Bildschirms an. Am Ende eines Comics zeigte der Reader die vorletzte Seite und weniger als 100 %. Jetzt zeigt der Reader die letzte Seite und 100 %, wenn das Ende des langen Streifens auf dem Bildschirm ist.
+- **Reader: Seite und Prozent bei langem Kapitelnamen.** Ein langer Kapitelname schnitt die Seite und die Prozent im Positionstext ab. Jetzt kürzt der Reader den Kapitelnamen. Die Seite und die Prozent bleiben immer sichtbar.
+
 ## 1.0.5 – 2026-12-04
 
 ### Hinzugefügt

@@ -71,6 +71,8 @@ fun ReaderView(
         },
         update = { view ->
             view.setOnKeyListener(if (volumeKeysTurnPages) volumeKeyListener(impl) else null)
+            // the key listener works only while the page has the focus (the option can change while reading)
+            if (volumeKeysTurnPages && !view.hasFocus()) view.requestFocus()
         },
         onRelease = { view ->
             webViewHolder[0] = null

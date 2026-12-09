@@ -70,6 +70,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
@@ -89,6 +90,14 @@ import com.somecatcode.ebookreader.reader.ReaderSettings
 import com.somecatcode.ebookreader.reader.TocItem
 import com.somecatcode.ebookreader.ui.components.BackButton
 import com.somecatcode.ebookreader.ui.components.EmptyState
+import com.somecatcode.ebookreader.ui.components.READER_THEMES
+import com.somecatcode.ebookreader.ui.components.ReaderTextSettings
+import com.somecatcode.ebookreader.ui.components.SwitchRow
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.BorderStroke
+import kotlinx.coroutines.delay
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import com.somecatcode.ebookreader.ui.util.LocalAppContainer
 import com.somecatcode.ebookreader.ui.util.UiPrefs
 import com.somecatcode.ebookreader.ui.util.containerViewModel
@@ -115,6 +124,8 @@ fun ReaderScreen(
             key, c.libraryRepository, c.progressRepository, c.downloadRepository, c.settingsRepository, c.annotationRepository,
             keepScreenOn = prefs.readerKeepScreenOn,
             onKeepScreenOnChanged = { prefs.readerKeepScreenOn = it },
+            volumeKeys = prefs.readerVolumeKeys,
+            onVolumeKeysChanged = { prefs.readerVolumeKeys = it },
             gestureHintShown = prefs.readerGestureHintShown,
             onGestureHintShown = { prefs.readerGestureHintShown = true },
             edits = c.editRepository,
@@ -188,7 +199,8 @@ fun ReaderScreen(
                 onStop = r::stop, onRate = r::setRate, onVoice = r::setVoice,
             )
         },
-        surface = { modifier -> ReaderSurface(host, modifier) },
+        // while the app reads aloud the volume keys keep their function
+        surface = { modifier -> ReaderSurface(host, modifier, volumeKeysTurnPages = state.volumeKeys && readAloudState?.active != true) },
         onBack = onBack,
         onJumpRemote = { vm.resolveConflict(true) },
         onKeepLocal = { vm.resolveConflict(false) },
@@ -202,6 +214,7 @@ fun ReaderScreen(
         onHideSettings = { vm.showSettings(false) },
         onSettings = vm::updateSettings,
         onKeepScreenOn = vm::setKeepScreenOn,
+        onVolumeKeys = vm::setVolumeKeys,
         onLongstrip = vm::setLongstrip,
         onLongstripAuto = vm::resetLongstrip,
         onDismissFinished = vm::dismissFinished,
@@ -294,6 +307,7 @@ fun ReaderContent(
     onDismissGestureHint: () -> Unit = {},
     onLongstrip: (Boolean) -> Unit = {},
     onLongstripAuto: () -> Unit = {},
+    onVolumeKeys: (Boolean) -> Unit = {},
     onDismissFinished: () -> Unit = {},
     onReadNext: (BookKey) -> Unit = {},
     onOpenSuggestion: (BookKey) -> Unit = {},
@@ -360,6 +374,11 @@ fun ReaderContent(
                     }
                 }
             }
+            // scrolling has no page turn: a short note shows the chapter and the page
+            val scrolling = (state.isComic && state.settings.comicLongstrip) || (state.settings.flow == "scrolled" && !state.fixedLayout)
+            if (scrolling && !bars && state.phase == ReaderPhase.READING) {
+                PositionHint(state, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 12.dp))
+            }
             AnnotationsPage(state, annotationActions)
             if (state.showGestureHint && state.phase == ReaderPhase.READING) GestureHint(onDismissGestureHint)
         }
@@ -376,6 +395,7 @@ fun ReaderContent(
             ReaderSettingsSheet(
                 state.settings, state.fixedLayout, state.keepScreenOn, onSettings, onKeepScreenOn, onShowGestureHint,
                 isComic = state.isComic, longstripManual = state.longstripManual, onLongstrip = onLongstrip, onLongstripAuto = onLongstripAuto,
+                volumeKeys = state.volumeKeys, onVolumeKeys = onVolumeKeys,
             )
         }
     }
@@ -455,8 +475,13 @@ private fun ReaderSettingsSheet(
     longstripManual: Boolean = false,
     onLongstrip: (Boolean) -> Unit = {},
     onLongstripAuto: () -> Unit = {},
+    volumeKeys: Boolean = false,
+    onVolumeKeys: (Boolean) -> Unit = {},
 ) {
-    Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         Text(stringResource(R.string.settings_reader_font_size, settings.fontSize), style = MaterialTheme.typography.bodyLarge)
         Slider(
             value = settings.fontSize.toFloat(),
@@ -465,16 +490,26 @@ private fun ReaderSettingsSheet(
         )
         Text(stringResource(R.string.settings_reader_theme), style = MaterialTheme.typography.bodyLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("auto" to R.string.reader_theme_auto, "light" to R.string.theme_light, "sepia" to R.string.reader_theme_sepia, "dark" to R.string.theme_dark)
-                .forEach { (theme, label) ->
-                    FilterChip(settings.theme == theme, { onChange { it.copy(theme = theme) } }, { Text(stringResource(label)) })
-                }
+            READER_THEMES.forEach { (theme, label) ->
+                FilterChip(settings.theme == theme, { onChange { it.copy(theme = theme) } }, { Text(stringResource(label)) }, Modifier.testTag("reader_theme_$theme"))
+            }
         }
         Text(stringResource(R.string.reader_flow), style = MaterialTheme.typography.bodyLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("paginated" to R.string.reader_flow_paginated, "scrolled" to R.string.reader_flow_scrolled).forEach { (flow, label) ->
-                FilterChip(settings.flow == flow, { onChange { it.copy(flow = flow) } }, { Text(stringResource(label)) })
+                FilterChip(settings.flow == flow, { onChange { it.copy(flow = flow) } }, { Text(stringResource(label)) }, Modifier.testTag("reader_flow_$flow"))
             }
+        }
+        // comics and fixed layouts have no text flow: no chapter scrolling, no text settings
+        if (!isComic && !fixedLayout) {
+            if (settings.flow == "scrolled") {
+                Text(
+                    stringResource(R.string.reader_flow_scrolled_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            ReaderTextSettings(settings, onChange)
         }
         if (isComic) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -517,6 +552,7 @@ private fun ReaderSettingsSheet(
             Text(stringResource(R.string.reader_keep_screen_on), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
             Switch(keepScreenOn, onKeepScreenOn)
         }
+        SwitchRow(R.string.reader_volume_keys, volumeKeys, "reader_volume_keys", onVolumeKeys)
         TextButton(onClick = onShowGestureHint, modifier = Modifier.testTag("reader_gesture_help")) {
             Text(stringResource(R.string.reader_gestures_help))
         }
@@ -567,19 +603,8 @@ private fun ComicImageSettings(settings: ReaderSettings, onChange: ((ReaderSetti
 private fun ProgressBar(state: ReaderUiState, onSeek: (Double) -> Unit, modifier: Modifier = Modifier) {
     var dragging by remember { mutableStateOf<Float?>(null) }
     val shown = dragging ?: state.percentage.toFloat().coerceIn(0f, 1f)
-    val comicPages = state.pageCount.takeIf { state.isComic && it > 0 }
-    val position = if (comicPages != null) {
-        stringResource(R.string.reader_page_of, (shown * comicPages).roundToInt().coerceIn(1, comicPages), comicPages)
-    } else {
-        percentText(shown.toDouble())
-    }
     Column(modifier) {
-        Text(
-            listOfNotNull(state.label.takeIf { dragging == null }, position).joinToString(" · "),
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        PositionLine(state, MaterialTheme.typography.labelLarge, preview = dragging)
         val seekLabel = stringResource(R.string.reader_seek)
         Slider(
             value = shown,
@@ -590,6 +615,107 @@ private fun ProgressBar(state: ReaderUiState, onSeek: (Double) -> Unit, modifier
             },
             modifier = Modifier.fillMaxWidth().testTag("reader_seek").semantics { contentDescription = seekLabel },
         )
+    }
+}
+
+/**
+ * Position in one line: chapter, page and percent. A long chapter name is cut. The page and the percent
+ * always stay visible.
+ *
+ * @param preview slider position while the user drags (0..1); the chapter of the target is not known
+ */
+@Composable
+private fun PositionLine(
+    state: ReaderUiState,
+    style: TextStyle,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    preview: Float? = null,
+) {
+    val label = state.label?.takeIf { preview == null && it.isNotBlank() }
+    val numbers = positionNumbers(state, preview)
+    Row(modifier) {
+        if (label != null) {
+            Text(
+                label,
+                Modifier.weight(1f, fill = false).testTag("reader_position_chapter"),
+                color = color,
+                style = style,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (numbers.isNotEmpty()) {
+            Text(
+                if (label != null) " · $numbers" else numbers,
+                Modifier.testTag("reader_position_numbers"),
+                color = color,
+                style = style,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
+    }
+}
+
+/**
+ * Page and percent as text. Comics count their pages. Text books count locations of equal length, so the
+ * page does not change with the font size.
+ *
+ * @param preview slider position while the user drags (0..1)
+ */
+@Composable
+private fun positionNumbers(state: ReaderUiState, preview: Float? = null): String {
+    val shown = preview ?: state.percentage.toFloat().coerceIn(0f, 1f)
+    val comicPages = state.pageCount.takeIf { state.isComic && it > 0 }
+    val textPage = state.page?.takeIf { !state.isComic && it.total > 1 }
+    val page = when {
+        comicPages != null -> stringResource(R.string.reader_page_of, (shown * comicPages).roundToInt().coerceIn(1, comicPages), comicPages)
+        textPage != null -> stringResource(
+            R.string.reader_page_of,
+            if (preview == null) textPage.current.coerceIn(1, textPage.total) else (shown * textPage.total).roundToInt().coerceIn(1, textPage.total),
+            textPage.total,
+        )
+        else -> null
+    }
+    // a comic shows its page, a text book also shows the percent
+    val percent = percentText(shown.toDouble()).takeIf { comicPages == null }
+    return listOfNotNull(page, percent).joinToString(" · ")
+}
+
+/** Time the position note stays after the last scroll step. */
+private const val POSITION_HINT_MS = 1_500L
+
+/** Short note with chapter and page while the user scrolls (scrolled text, long strips). */
+@Composable
+private fun PositionHint(state: ReaderUiState, modifier: Modifier = Modifier) {
+    var visible by remember { mutableStateOf(false) }
+    var opened by remember { mutableStateOf(false) }
+    LaunchedEffect(state.percentage, state.label) {
+        // the first value is the position of the open book, not a scroll step
+        if (!opened) {
+            opened = true
+            return@LaunchedEffect
+        }
+        visible = true
+        delay(POSITION_HINT_MS)
+        visible = false
+    }
+    if (visible) {
+        // fixed colours: the note must be readable on every reader theme (white, sepia, dark, black)
+        Surface(
+            modifier.testTag("reader_position_hint"),
+            shape = RoundedCornerShape(50),
+            color = Color.Black.copy(alpha = 0.78f),
+            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)),
+        ) {
+            PositionLine(
+                state,
+                MaterialTheme.typography.labelMedium,
+                Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                color = Color.White,
+            )
+        }
     }
 }
 

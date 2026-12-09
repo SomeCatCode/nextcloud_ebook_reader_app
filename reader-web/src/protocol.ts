@@ -9,11 +9,34 @@ import type { ReaderAnnotation, ReaderLocator } from '../../third_party/nextclou
 export const PROTOCOL_VERSION = 1
 
 export interface ReaderSettings {
-	theme: 'auto' | 'light' | 'dark' | 'sepia'
+	/** `black` = dark theme with a black background */
+	theme: 'auto' | 'light' | 'dark' | 'sepia' | 'black'
 	fontSize: number
+	/** CSS font family (`serif`, `sans-serif`); empty = the font of the book */
 	fontFamily: string
 	lineHeight: number
+	/** Space above and below the text in px */
 	margin: number
+	/** Space at the left and right of the text in percent of the width (text books) */
+	sideMargin: number
+	/** Text colour as `#rrggbb`; empty = the colour of the theme */
+	textColor: string
+	/** Justified paragraphs; false = the alignment of the book */
+	justify: boolean
+	/** Automatic hyphenation; false = the hyphenation of the book */
+	hyphenate: boolean
+	/** Space between paragraphs in em; negative = the space of the book */
+	paragraphSpacing: number
+	/** Indent of the first line of a paragraph in em; negative = the indent of the book */
+	textIndent: number
+	/** Additional space between words in px; 0 = normal */
+	wordSpacing: number
+	/** Additional space between characters in px; 0 = normal */
+	letterSpacing: number
+	/** The colours of the theme also replace the colours of the book on the light theme */
+	overrideColors: boolean
+	/** Images of text books on the dark themes */
+	darkImages: 'none' | 'dim' | 'invert'
 	flow: 'paginated' | 'scrolled'
 	maxColumns: number
 	comicSpread: 'single' | 'double'
@@ -36,6 +59,16 @@ export const DEFAULT_SETTINGS: ReaderSettings = {
 	fontFamily: '',
 	lineHeight: 1.6,
 	margin: 48,
+	sideMargin: 7,
+	textColor: '',
+	justify: false,
+	hyphenate: false,
+	paragraphSpacing: -1,
+	textIndent: -1,
+	wordSpacing: 0,
+	letterSpacing: 0,
+	overrideColors: false,
+	darkImages: 'none',
 	flow: 'paginated',
 	maxColumns: 2,
 	comicSpread: 'single',

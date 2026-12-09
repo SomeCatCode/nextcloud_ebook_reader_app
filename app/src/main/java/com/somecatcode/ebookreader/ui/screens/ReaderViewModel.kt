@@ -27,6 +27,7 @@ import com.somecatcode.ebookreader.reader.BookSource
 import com.somecatcode.ebookreader.reader.DrawnAnnotation
 import com.somecatcode.ebookreader.reader.ErrorCode
 import com.somecatcode.ebookreader.reader.HostToReader
+import com.somecatcode.ebookreader.reader.PageInfo
 import com.somecatcode.ebookreader.reader.ReaderSettings
 import com.somecatcode.ebookreader.reader.ReaderToHost
 import com.somecatcode.ebookreader.reader.SelectionAction
@@ -65,6 +66,10 @@ data class ReaderUiState(
     val showSettings: Boolean = false,
     val externalLink: String? = null,
     val keepScreenOn: Boolean = true,
+    /** The volume keys turn pages (volume down = next). */
+    val volumeKeys: Boolean = false,
+    /** Page of the position: comics count their pages, text books count locations of equal length. */
+    val page: PageInfo? = null,
     val failure: ReaderFailure? = null,
     /** Comic or fixed-layout book: the settings offer fit page / fit width instead of text options. */
     val fixedLayout: Boolean = false,
@@ -128,6 +133,8 @@ class ReaderViewModel(
     private val annotationRepository: AnnotationRepository,
     keepScreenOn: Boolean = true,
     private val onKeepScreenOnChanged: (Boolean) -> Unit = {},
+    volumeKeys: Boolean = false,
+    private val onVolumeKeysChanged: (Boolean) -> Unit = {},
     /** The gesture explanation was already shown once (it then only opens from the settings). */
     private var gestureHintShown: Boolean = true,
     private val onGestureHintShown: () -> Unit = {},
@@ -145,7 +152,7 @@ class ReaderViewModel(
     /** Read aloud of this reader; null when there is no speech engine. */
     val readAloud: ReadAloud? = speechEngine?.let { ReadAloud(viewModelScope, it, readAloudPrefs, { bookLanguage }) }
 
-    private val _state = MutableStateFlow(ReaderUiState(keepScreenOn = keepScreenOn))
+    private val _state = MutableStateFlow(ReaderUiState(keepScreenOn = keepScreenOn, volumeKeys = volumeKeys))
     val state: StateFlow<ReaderUiState> = _state.asStateFlow()
 
     private var book: LibraryBook? = null
@@ -275,7 +282,7 @@ class ReaderViewModel(
                 lastLocator = event.locator
                 pendingSave = event.locator to event.percentage
                 // a page turn closes the popup of a highlight
-                _state.update { it.copy(percentage = event.percentage, label = event.label, popup = null) }
+                _state.update { it.copy(percentage = event.percentage, label = event.label, page = event.page, popup = null) }
                 checkFinished(event)
                 saveJob?.cancel()
                 saveJob = viewModelScope.launch {
@@ -464,6 +471,11 @@ class ReaderViewModel(
 
     override fun onCleared() {
         readAloud?.release()
+    }
+
+    fun setVolumeKeys(enabled: Boolean) {
+        _state.update { it.copy(volumeKeys = enabled) }
+        onVolumeKeysChanged(enabled)
     }
 
     fun setKeepScreenOn(keep: Boolean) {

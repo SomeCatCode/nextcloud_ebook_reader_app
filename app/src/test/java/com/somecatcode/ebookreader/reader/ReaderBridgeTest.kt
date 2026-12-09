@@ -63,6 +63,30 @@ class ReaderBridgeTest {
         assertEquals("fit-page", set["settings"]!!.jsonObject["comicZoom"]!!.jsonPrimitive.content)
         val fitWidth = roundTrip(HostToReader.SetSettings(ReaderSettings(comicZoom = "fit-width")))
         assertEquals("fit-width", fitWidth["settings"]!!.jsonObject["comicZoom"]!!.jsonPrimitive.content)
+        // text settings: the defaults are always sent, the page needs no fallback
+        assertEquals("", set["settings"]!!.jsonObject["textColor"]!!.jsonPrimitive.content)
+        assertEquals(7, set["settings"]!!.jsonObject["sideMargin"]!!.jsonPrimitive.content.toInt())
+        val text = roundTrip(HostToReader.SetSettings(ReaderSettings(theme = "black", textColor = "#ffb74d", sideMargin = 12, fontFamily = "serif", lineHeight = 1.9)))
+        assertEquals("black", text["settings"]!!.jsonObject["theme"]!!.jsonPrimitive.content)
+        assertEquals("#ffb74d", text["settings"]!!.jsonObject["textColor"]!!.jsonPrimitive.content)
+        assertEquals(12, text["settings"]!!.jsonObject["sideMargin"]!!.jsonPrimitive.content.toInt())
+        assertEquals("serif", text["settings"]!!.jsonObject["fontFamily"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun storedSettingsOfOlderVersionsGetTheNewDefaults() {
+        val old = BridgeJson.decodeFromString(ReaderSettings.serializer(), """{"theme":"dark","fontSize":120,"flow":"scrolled"}""")
+        assertEquals(ReaderSettings(theme = "dark", fontSize = 120, flow = "scrolled"), old)
+        assertEquals("", old.textColor)
+        assertEquals(7, old.sideMargin)
+        assertEquals(-1.0, old.paragraphSpacing, 0.0)
+        assertEquals("none", old.darkImages)
+        val layout = roundTrip(HostToReader.SetSettings(ReaderSettings(justify = true, paragraphSpacing = 0.6, darkImages = "invert")))
+        assertEquals(JsonPrimitive(true), layout["settings"]!!.jsonObject["justify"])
+        assertEquals(JsonPrimitive(false), layout["settings"]!!.jsonObject["hyphenate"])
+        assertEquals(0.6, layout["settings"]!!.jsonObject["paragraphSpacing"]!!.jsonPrimitive.content.toDouble(), 0.0)
+        assertEquals(-1.0, layout["settings"]!!.jsonObject["textIndent"]!!.jsonPrimitive.content.toDouble(), 0.0)
+        assertEquals("invert", layout["settings"]!!.jsonObject["darkImages"]!!.jsonPrimitive.content)
     }
 
     @Test

@@ -283,12 +283,34 @@ enum class ErrorCode {
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class ReaderSettings(
-    /** `auto|light|dark|sepia` */
+    /** `auto|light|dark|sepia|black` (`black` = dark theme with a black background) */
     @EncodeDefault val theme: String = "auto",
     @EncodeDefault val fontSize: Int = 100,
+    /** CSS font family (`serif`, `sans-serif`); empty = the font of the book. */
     @EncodeDefault val fontFamily: String = "",
     @EncodeDefault val lineHeight: Double = 1.6,
+    /** Space above and below the text in px. */
     @EncodeDefault val margin: Int = 48,
+    /** Space at the left and right of the text in percent of the width (text books). */
+    @EncodeDefault val sideMargin: Int = 7,
+    /** Text colour as `#rrggbb`; empty = the colour of the theme. */
+    @EncodeDefault val textColor: String = "",
+    /** Justified paragraphs; false = the alignment of the book. */
+    @EncodeDefault val justify: Boolean = false,
+    /** Automatic hyphenation; false = the hyphenation of the book. */
+    @EncodeDefault val hyphenate: Boolean = false,
+    /** Space between paragraphs in em; negative = the space of the book. */
+    @EncodeDefault val paragraphSpacing: Double = -1.0,
+    /** Indent of the first line of a paragraph in em; negative = the indent of the book. */
+    @EncodeDefault val textIndent: Double = -1.0,
+    /** Additional space between words in px. */
+    @EncodeDefault val wordSpacing: Double = 0.0,
+    /** Additional space between characters in px. */
+    @EncodeDefault val letterSpacing: Double = 0.0,
+    /** The colours of the theme also replace the colours of the book on the light theme. */
+    @EncodeDefault val overrideColors: Boolean = false,
+    /** Images of text books on the dark themes: `none|dim|invert`. */
+    @EncodeDefault val darkImages: String = "none",
     /** `paginated|scrolled` */
     @EncodeDefault val flow: String = "paginated",
     @EncodeDefault val maxColumns: Int = 2,

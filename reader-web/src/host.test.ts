@@ -172,6 +172,41 @@ describe('navigation and settings', () => {
 		expect(eink.at(-1)).toEqual([true, true])
 	})
 
+	it('passes text colour, font and side margin to the reader', async () => {
+		const { host, fr } = setup()
+		host.receive(OPEN)
+		await flush()
+		host.receive({ type: 'setSettings', settings: { theme: 'black', textColor: '#ffb74d', fontFamily: 'serif', lineHeight: 1.9, sideMargin: 12 } })
+		expect(fr.handle.setTheme).toHaveBeenLastCalledWith('black')
+		expect(fr.handle.setTypography).toHaveBeenLastCalledWith(expect.objectContaining({ textColor: '#ffb74d', fontFamily: 'serif', lineHeight: 1.9 }))
+		expect(fr.handle.setLayout).toHaveBeenLastCalledWith(expect.objectContaining({ gap: 12 }))
+	})
+
+	it('passes the text layout options to the reader', async () => {
+		const { host, fr } = setup()
+		host.receive(OPEN)
+		await flush()
+		// the defaults change nothing in the book
+		host.receive({ type: 'setSettings', settings: { fontSize: 110 } })
+		expect(fr.handle.setTypography).toHaveBeenLastCalledWith(expect.objectContaining({
+			justify: false, hyphenate: false, paragraphSpacing: -1, textIndent: -1, wordSpacing: 0, letterSpacing: 0, overrideColors: false, darkImages: 'none',
+		}))
+		host.receive({ type: 'setSettings', settings: { justify: true, hyphenate: true, paragraphSpacing: 0.6, textIndent: 1.5, wordSpacing: 2, letterSpacing: 0.5, overrideColors: true, darkImages: 'invert' } })
+		expect(fr.handle.setTypography).toHaveBeenLastCalledWith(expect.objectContaining({
+			justify: true, hyphenate: true, paragraphSpacing: 0.6, textIndent: 1.5, wordSpacing: 2, letterSpacing: 0.5, overrideColors: true, darkImages: 'invert',
+		}))
+	})
+
+	it('e-ink mode shows the black theme as dark and drops the text colour', async () => {
+		const { host, fr, eink } = setup()
+		host.receive(OPEN)
+		await flush()
+		host.receive({ type: 'setSettings', settings: { theme: 'black', textColor: '#ffb74d', einkMode: true } })
+		expect(fr.handle.setTheme).toHaveBeenLastCalledWith('dark')
+		expect(fr.handle.setTypography).toHaveBeenLastCalledWith(expect.objectContaining({ textColor: '' }))
+		expect(eink.at(-1)).toEqual([true, true])
+	})
+
 	it('destroy tears the reader down', async () => {
 		const { host, fr } = setup()
 		host.receive(OPEN)
@@ -211,14 +246,54 @@ describe('taps and keys', () => {
 		expect(text.fr.calls).toEqual([])
 	})
 
-	it('every tap is the center in scrolled text mode', async () => {
+	it('every tap opens the menu in scrolled text mode', async () => {
 		const { host, sent, fr } = setup()
 		host.receive({ ...OPEN, settings: { flow: 'scrolled' } })
 		await flush()
 		sent.length = 0
+		fr.emit('tap', { zone: 'right' })
 		fr.emit('tap', { zone: 'left' })
-		expect(sent).toEqual([{ type: 'tap', zone: 'center' }])
+		fr.emit('tap', { zone: 'center' })
 		expect(fr.calls).toEqual([])
+		expect(sent).toEqual([{ type: 'tap', zone: 'center' }, { type: 'tap', zone: 'center' }, { type: 'tap', zone: 'center' }])
+		// keys (also the volume keys) still scroll by one screen
+		host.handleKey('ArrowRight')
+		host.receive({ type: 'next' })
+		expect(fr.calls).toEqual(['next', 'next'])
+	})
+
+	it('changes the chapter in scrolled text mode only by a swipe past the edge', async () => {
+		const { host, sent, fr } = setup()
+		host.receive({ ...OPEN, settings: { flow: 'scrolled' } })
+		await flush()
+		sent.length = 0
+		// in the middle of the chapter: the drag only scrolls
+		host.swipeVertical(-120, { atStart: false, atEnd: false })
+		host.swipeVertical(120, { atStart: false, atEnd: false })
+		// wrong direction at an edge: nothing
+		host.swipeVertical(120, { atStart: false, atEnd: true })
+		host.swipeVertical(-120, { atStart: true, atEnd: false })
+		expect(fr.calls).toEqual([])
+		// finger up at the end: next chapter; finger down at the start: previous chapter
+		host.swipeVertical(-120, { atStart: false, atEnd: true })
+		host.swipeVertical(120, { atStart: true, atEnd: false })
+		expect(fr.calls).toEqual(['next', 'prev'])
+		// a chapter shorter than the screen is at both edges
+		host.swipeVertical(-120, { atStart: true, atEnd: true })
+		host.swipeVertical(120, { atStart: true, atEnd: true })
+		expect(fr.calls).toEqual(['next', 'prev', 'next', 'prev'])
+		// never the menu or close gesture
+		expect(sent).toEqual([])
+	})
+
+	it('ignores the chapter edge for paged text', async () => {
+		const { host, sent, fr } = setup()
+		host.receive(OPEN)
+		await flush()
+		sent.length = 0
+		host.swipeVertical(-120, { atStart: true, atEnd: true })
+		expect(fr.calls).toEqual([])
+		expect(sent).toEqual([{ type: 'swipe', direction: 'up' }])
 	})
 
 	it('reports vertical swipes except in scrolled text mode and while zoomed', async () => {
@@ -403,6 +478,24 @@ describe('long strip', () => {
 		expect(comic.created[0].layout?.comicLongstrip).toBe(true)
 		expect(comic.sent[0]).toMatchObject({ type: 'opened', info: { isComic: true, longstrip: true } })
 		expect(comic.comicMode).toEqual([false, false])
+	})
+
+	it('switches the gesture layer when the long strip changes in the open comic', async () => {
+		const comic = setup(fakeReader({ info: { isComic: true, fixedLayout: true } }))
+		comic.host.receive({ ...OPEN, book: { ...OPEN.book, format: 'cbz' } })
+		await flush()
+		expect(comic.comicMode.at(-1)).toBe(true)
+		comic.host.receive({ type: 'setSettings', settings: { comicLongstrip: true } })
+		expect(comic.comicMode.at(-1)).toBe(false)
+		comic.host.receive({ type: 'setSettings', settings: { comicLongstrip: false } })
+		expect(comic.comicMode.at(-1)).toBe(true)
+		// a text book never gets the gesture layer
+		const text = setup()
+		text.host.receive(OPEN)
+		await flush()
+		const before = text.comicMode.length
+		text.host.receive({ type: 'setSettings', settings: { comicLongstrip: true } })
+		expect(text.comicMode.length).toBe(before)
 	})
 
 	it('paged comics keep the gesture layer', async () => {

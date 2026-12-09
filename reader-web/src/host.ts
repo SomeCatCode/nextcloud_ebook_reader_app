@@ -39,6 +39,12 @@ export interface HostDeps {
 	tts?: TtsApi
 }
 
+/** Scroll position of a chapter in scrolled text mode. */
+export interface ChapterEdge {
+	atStart: boolean
+	atEnd: boolean
+}
+
 export interface ReaderHostApi {
 	receive: (message: unknown) => void
 	/** Keyboard navigation (also used for the reader's own key events). */
@@ -47,23 +53,41 @@ export interface ReaderHostApi {
 	swipe: (dx: number) => void
 	/** Tap of the comic gesture layer (reader-core reports text taps itself). */
 	tap: (zone: 'left' | 'center' | 'right') => void
-	/** Vertical swipe: `dy < 0` = finger moved up. Ignored for scrolled text and zoomed pages. */
-	swipeVertical: (dy: number) => void
+	/**
+	 * Vertical swipe: `dy < 0` = finger moved up. Ignored while a page is zoomed.
+	 * Scrolled text: `edge` says where the chapter was when the finger went down. A swipe up at the end
+	 * of the chapter opens the next chapter, a swipe down at the start opens the previous chapter.
+	 */
+	swipeVertical: (dy: number, edge?: ChapterEdge | null) => void
 }
 
 /**
  * @param s
  */
 function toTheme(s: ReaderSettings): ReaderThemeName {
-	// E-ink: pure black on white (or white on black for the dark theme), no sepia/auto
-	return s.einkMode ? (s.theme === 'dark' ? 'dark' : 'light') : s.theme
+	// E-ink: pure black on white (or white on black for the dark themes), no sepia/auto
+	return s.einkMode ? (s.theme === 'dark' || s.theme === 'black' ? 'dark' : 'light') : s.theme
 }
 
 /**
  * @param s
  */
 function toTypography(s: ReaderSettings): ReaderTypography {
-	return { fontSize: s.fontSize, fontFamily: s.fontFamily, lineHeight: s.lineHeight }
+	// e-ink mode forces black and white: no text colour of the user
+	return {
+		fontSize: s.fontSize,
+		fontFamily: s.fontFamily,
+		lineHeight: s.lineHeight,
+		textColor: s.einkMode ? '' : s.textColor,
+		justify: s.justify,
+		hyphenate: s.hyphenate,
+		paragraphSpacing: s.paragraphSpacing,
+		textIndent: s.textIndent,
+		wordSpacing: s.wordSpacing,
+		letterSpacing: s.letterSpacing,
+		overrideColors: s.overrideColors,
+		darkImages: s.darkImages,
+	}
 }
 
 /**
@@ -74,6 +98,7 @@ function toLayout(s: ReaderSettings): ReaderLayout {
 		flow: s.flow,
 		maxColumns: s.maxColumns,
 		margin: s.margin,
+		gap: s.sideMargin,
 		comicSpread: s.comicSpread,
 		comicRtl: s.comicRtl,
 		comicZoom: s.comicZoom,
@@ -241,6 +266,8 @@ export function createHost(deps: HostDeps): ReaderHostApi {
 	 */
 	function onTap(zone: 'left' | 'center' | 'right'): void {
 		// a zoomed page never turns by tap: every tap only toggles the bars
+		// scrolled text has no page to turn: every tap toggles the bars (the finger scrolls, a swipe
+		// past the edge of the chapter changes the chapter)
 		if (zone === 'center' || isScrolledText() || isZoomed()) {
 			deps.send({ type: 'tap', zone: 'center' })
 		} else if (zone === 'left') {
@@ -302,10 +329,20 @@ export function createHost(deps: HostDeps): ReaderHostApi {
 
 	/**
 	 * @param dy
+	 * @param edge
 	 */
-	function swipeVertical(dy: number): void {
-		// scrolled text uses vertical drags for scrolling, a zoomed page pans
-		if (!reader?.getInfo() || isScrolledText() || isZoomed() || dy === 0) {
+	function swipeVertical(dy: number, edge?: ChapterEdge | null): void {
+		// a zoomed page pans
+		if (!reader?.getInfo() || isZoomed() || dy === 0) {
+			return
+		}
+		if (isScrolledText()) {
+			// vertical drags scroll the chapter; only a drag past its end or start changes the chapter
+			if (dy < 0 && edge?.atEnd) {
+				next()
+			} else if (dy > 0 && edge?.atStart) {
+				prev()
+			}
 			return
 		}
 		deps.send({ type: 'swipe', direction: dy < 0 ? 'up' : 'down' })
@@ -323,6 +360,10 @@ export function createHost(deps: HostDeps): ReaderHostApi {
 		}
 		// layout changes (fit-page/fit-width, spreads) move the page under the zoom
 		deps.zoom?.reset()
+		// the long strip can change while the comic is open: it scrolls natively, the gesture layer would swallow the scrolling
+		if (!opening && reader.getInfo()?.isComic && 'comicLongstrip' in patch) {
+			deps.onComicMode?.(!settings.comicLongstrip)
+		}
 		reader.setTheme(toTheme(settings))
 		reader.setTypography(toTypography(settings))
 		reader.setLayout(toLayout(settings)).catch((e) => deps.send({ type: 'error', ...toBridgeError(e) }))
