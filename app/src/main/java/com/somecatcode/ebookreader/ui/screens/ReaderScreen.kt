@@ -70,6 +70,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
@@ -603,12 +604,7 @@ private fun ProgressBar(state: ReaderUiState, onSeek: (Double) -> Unit, modifier
     var dragging by remember { mutableStateOf<Float?>(null) }
     val shown = dragging ?: state.percentage.toFloat().coerceIn(0f, 1f)
     Column(modifier) {
-        Text(
-            positionText(state, dragging),
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        PositionLine(state, MaterialTheme.typography.labelLarge, preview = dragging)
         val seekLabel = stringResource(R.string.reader_seek)
         Slider(
             value = shown,
@@ -623,13 +619,53 @@ private fun ProgressBar(state: ReaderUiState, onSeek: (Double) -> Unit, modifier
 }
 
 /**
- * Position as text: chapter, page and percent. Comics count their pages. Text books count locations of
- * equal length, so the page does not change with the font size.
+ * Position in one line: chapter, page and percent. A long chapter name is cut. The page and the percent
+ * always stay visible.
  *
  * @param preview slider position while the user drags (0..1); the chapter of the target is not known
  */
 @Composable
-private fun positionText(state: ReaderUiState, preview: Float? = null): String {
+private fun PositionLine(
+    state: ReaderUiState,
+    style: TextStyle,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    preview: Float? = null,
+) {
+    val label = state.label?.takeIf { preview == null && it.isNotBlank() }
+    val numbers = positionNumbers(state, preview)
+    Row(modifier) {
+        if (label != null) {
+            Text(
+                label,
+                Modifier.weight(1f, fill = false).testTag("reader_position_chapter"),
+                color = color,
+                style = style,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (numbers.isNotEmpty()) {
+            Text(
+                if (label != null) " · $numbers" else numbers,
+                Modifier.testTag("reader_position_numbers"),
+                color = color,
+                style = style,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
+    }
+}
+
+/**
+ * Page and percent as text. Comics count their pages. Text books count locations of equal length, so the
+ * page does not change with the font size.
+ *
+ * @param preview slider position while the user drags (0..1)
+ */
+@Composable
+private fun positionNumbers(state: ReaderUiState, preview: Float? = null): String {
     val shown = preview ?: state.percentage.toFloat().coerceIn(0f, 1f)
     val comicPages = state.pageCount.takeIf { state.isComic && it > 0 }
     val textPage = state.page?.takeIf { !state.isComic && it.total > 1 }
@@ -644,7 +680,7 @@ private fun positionText(state: ReaderUiState, preview: Float? = null): String {
     }
     // a comic shows its page, a text book also shows the percent
     val percent = percentText(shown.toDouble()).takeIf { comicPages == null }
-    return listOfNotNull(state.label.takeIf { preview == null }, page, percent).joinToString(" · ")
+    return listOfNotNull(page, percent).joinToString(" · ")
 }
 
 /** Time the position note stays after the last scroll step. */
@@ -673,13 +709,11 @@ private fun PositionHint(state: ReaderUiState, modifier: Modifier = Modifier) {
             color = Color.Black.copy(alpha = 0.78f),
             border = BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)),
         ) {
-            Text(
-                positionText(state),
+            PositionLine(
+                state,
+                MaterialTheme.typography.labelMedium,
                 Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
                 color = Color.White,
-                style = MaterialTheme.typography.labelMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
         }
     }

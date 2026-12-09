@@ -22,6 +22,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 - **Reader: Fehler am Ende des Buchs im Layout „Scrollen“.** Im Layout „Scrollen“ zeigte ein Wisch über das Ende des letzten Kapitels hinaus den Fehler „Das Buch konnte nicht geöffnet werden“. Derselbe Fehler trat am Anfang des ersten Kapitels auf. Jetzt bleibt der Reader an dieser Position.
 - **Reader: 100 % am Ende des Buchs.** Der Reader berechnete den Fortschritt vom oberen Rand des Bildschirms. Auf der letzten Seite blieb der Fortschritt unter 100 %. Jetzt beträgt der Fortschritt 100 %, wenn das Ende des Buchs auf dem Bildschirm ist.
 - **Reader: letzte Seite im langen Streifen.** Der lange Streifen zeigte die Seite am oberen Rand des Bildschirms an. Am Ende eines Comics zeigte der Reader die vorletzte Seite und weniger als 100 %. Jetzt zeigt der Reader die letzte Seite und 100 %, wenn das Ende des langen Streifens auf dem Bildschirm ist.
+- **Reader: Seite und Prozent bei langem Kapitelnamen.** Ein langer Kapitelname schnitt die Seite und die Prozent im Positionstext ab. Jetzt kürzt der Reader den Kapitelnamen. Die Seite und die Prozent bleiben immer sichtbar.
 
 ## 1.0.5 – 2026-12-04
 

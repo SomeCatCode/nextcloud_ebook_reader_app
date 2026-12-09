@@ -21,6 +21,7 @@ All notable changes to this app are documented in this file. The format follows 
 - **Reader: error at the end of the book in the layout "Scrolling".** In the layout "Scrolling" a swipe past the end of the last chapter showed the error "The book could not be opened". The same error occurred at the start of the first chapter. Now the reader stays at this position.
 - **Reader: 100 % at the end of the book.** The reader calculated the progress from the top of the screen. On the last page the progress stayed below 100 %. Now the progress is 100 % when the end of the book is on the screen.
 - **Reader: last page in the long strip.** The long strip showed the page at the top of the screen. At the end of a comic the reader showed the page before the last page and less than 100 %. Now the reader shows the last page and 100 % when the end of the long strip is on the screen.
+- **Reader: page and percent with a long chapter name.** A long chapter name cut the page and the percent from the position text. Now the reader cuts the chapter name. The page and the percent always stay visible.
 
 ## 1.0.5 – 2026-12-04
 
